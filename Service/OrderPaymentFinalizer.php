@@ -100,20 +100,14 @@ class OrderPaymentFinalizer
                 $this->markPaid($Order);
             }
 
-            foreach ($em->getRepository(Cart::class)->findBy(['pre_order_id' => $Order->getPreOrderId()]) as $Cart) {
-                $em->remove($Cart);
-            }
+            $this->deleteCart($em, $Order);
             $em->flush();
 
             return true;
         });
 
         if ($completed) {
-            try {
-                $this->mailService->sendOrderMail($Order);
-            } catch (\Throwable $e) {
-                UnivaPayLogger::get()->error('Order mail failed', ['order_id' => $Order->getId(), 'error' => $e->getMessage()]);
-            }
+            $this->sendOrderMail($Order);
         }
 
         return $completed;
@@ -167,20 +161,14 @@ class OrderPaymentFinalizer
             SubscriptionMetadata::saveCheckoutPeriod($Order);
             SubscriptionMetadata::update($Order, $subscription);
 
-            foreach ($em->getRepository(Cart::class)->findBy(['pre_order_id' => $Order->getPreOrderId()]) as $Cart) {
-                $em->remove($Cart);
-            }
+            $this->deleteCart($em, $Order);
             $em->flush();
 
             return true;
         });
 
         if ($linked) {
-            try {
-                $this->mailService->sendOrderMail($Order);
-            } catch (\Throwable $e) {
-                UnivaPayLogger::get()->error('Order mail failed', ['order_id' => $Order->getId(), 'error' => $e->getMessage()]);
-            }
+            $this->sendOrderMail($Order);
         }
 
         return $linked;
@@ -247,6 +235,25 @@ class OrderPaymentFinalizer
         }
 
         return true;
+    }
+
+    /**
+     * Session-free CartService::clear(); the webhook has no customer session.
+     */
+    private function deleteCart(EntityManagerInterface $em, Order $Order): void
+    {
+        foreach ($em->getRepository(Cart::class)->findBy(['pre_order_id' => $Order->getPreOrderId()]) as $Cart) {
+            $em->remove($Cart);
+        }
+    }
+
+    private function sendOrderMail(Order $Order): void
+    {
+        try {
+            $this->mailService->sendOrderMail($Order);
+        } catch (\Throwable $e) {
+            UnivaPayLogger::get()->error('Order mail failed', ['order_id' => $Order->getId(), 'error' => $e->getMessage()]);
+        }
     }
 
     private function markPaid(Order $Order): void

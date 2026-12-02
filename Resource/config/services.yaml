@@ -5,7 +5,7 @@ services:
     Plugin\UnivaPay\Service\PurchaseFlow\Processor\PaidOrderStockReduceProcessor:
         decorates: eccube.purchase.flow.purchase.processor.stock.reduce.processor
         arguments:
-            - '@Eccube\Repository\ProductStockRepository'
+            - '@.inner'
             - '@doctrine.orm.default_entity_manager'
 
     eccube.purchase.flow.univapay.subscription_order:
@@ -14,7 +14,7 @@ services:
             - [ setFlowType, [ 'shopping' ] ]
             - [ addPurchaseProcessor, [ '@eccube.purchase.flow.purchase.processor.pre.order.id.validator' ] ]
             - [ addPurchaseProcessor, [ '@eccube.purchase.flow.purchase.processor.point.processor' ] ]
-            - [ addPurchaseProcessor, [ '@Plugin\UnivaPay\Service\PurchaseFlow\Processor\PaidOrderStockReduceProcessor' ] ]
+            - [ addPurchaseProcessor, [ '@eccube.purchase.flow.purchase.processor.stock.reduce.processor' ] ]
             - [ addPurchaseProcessor, [ '@eccube.purchase.flow.purchase.processor.customer.purchase.info.processor' ] ]
             - [ addPurchaseProcessor, [ '@eccube.purchase.flow.purchase.processor.order.update.processor' ] ]
 

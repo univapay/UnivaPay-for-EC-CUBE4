@@ -135,7 +135,7 @@ class WebhookController extends AbstractController
                 return new Response('Acknowledged', 200);
             }
 
-            $this->linkFrozenParent($sdk, $data->data->id);
+            $subscription = $this->linkFrozenParent($sdk, $data->data->id);
 
             // One shared guard for subscription order creation.
             $guard = new ChargeOrderDuplicationPrevention(
@@ -195,7 +195,7 @@ class WebhookController extends AbstractController
             if ($parent) {
                 SubscriptionMetadata::update(
                     $parent,
-                    $sdk->getSubscription($data->data->id)
+                    $subscription ?? $sdk->getSubscription($data->data->id)
                 );
                 $this->entityManager->flush();
             }
@@ -250,10 +250,14 @@ class WebhookController extends AbstractController
             return new Response('Ignored: invalid charge payload', 200);
         }
 
+        // Subscription charges are handled by subscription_payment / subscription_failure; the payload check skips the API call
+        if (!empty($data->data->subscription_id)) {
+            return new Response('Ignored: subscription charge', 200);
+        }
+
         // Re-fetch: the payload is not trusted
         $charge = $this->createSdk($config)->getCharge($data->data->id);
 
-        // Subscription charges are handled by subscription_payment / subscription_failure
         if ($charge->getSubscriptionId()) {
             return new Response('Ignored: subscription charge', 200);
         }
@@ -279,14 +283,14 @@ class WebhookController extends AbstractController
     /**
      * Links the parent order whose browser never came back (tab closed, network lost) before its first child is created.
      */
-    private function linkFrozenParent(SDK $sdk, string $subscriptionId): void
+    private function linkFrozenParent(SDK $sdk, string $subscriptionId): ?Subscription
     {
         if ($this->Order->findOneBy(['univa_pay_parent_subscription_id' => $subscriptionId])) {
-            return;
+            return null;
         }
 
         $subscription = $sdk->getSubscription($subscriptionId);
-        $metadata = $subscription instanceof Subscription ? $subscription->getMetadata() : null;
+        $metadata = $subscription->getMetadata();
         $orderNo = $metadata ? $metadata->findAdditionalProperty('subscriptionOrderNo') : null;
         $Order = $orderNo ? $this->Order->findOneBy(['order_no' => (string) $orderNo]) : null;
 
@@ -296,10 +300,12 @@ class WebhookController extends AbstractController
                 'subscription_order_no' => $orderNo,
             ]);
 
-            return;
+            return $subscription;
         }
 
         $this->finalizer->finalizeSubscription($Order, $subscription);
+
+        return $subscription;
     }
 
     private function isHeaderAuthValid(Request $request, Config $config): bool

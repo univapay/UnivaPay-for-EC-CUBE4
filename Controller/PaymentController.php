@@ -15,6 +15,7 @@ use Plugin\UnivaPay\Repository\ConfigRepository;
 use Plugin\UnivaPay\Service\OrderPaymentFinalizer;
 use Plugin\UnivaPay\Util\PaymentMethodChecker;
 use Plugin\UnivaPay\Util\SDK;
+use Plugin\UnivaPay\Util\SubscriptionCartChecker;
 use Plugin\UnivaPay\Util\UnivaPayLogger;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -94,7 +95,7 @@ class PaymentController extends AbstractShoppingController
         $this->entityManager->flush();
         $this->session->set(self::SESSION_FROZEN_ORDER_ID, $Order->getId());
 
-        $isSubscription = $this->hasSubscriptionItem($Order);
+        $isSubscription = SubscriptionCartChecker::holdsSubscription($Order);
 
         return $this->json([
             'orderNo' => $Order->getOrderNo(),
@@ -130,7 +131,7 @@ class PaymentController extends AbstractShoppingController
         $this->isTokenValid();
 
         $Order = $this->findFrozenOrder(OrderStatus::PENDING, OrderStatus::NEW, OrderStatus::PAID, UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_ACTIVE);
-        $isSubscription = $Order && $this->hasSubscriptionItem($Order);
+        $isSubscription = $Order && SubscriptionCartChecker::holdsSubscription($Order);
         $id = (string) $request->request->get($isSubscription ? 'subscription_id' : 'charge_id', '');
         if ($id === '' || !$Order) {
             $this->addError('univa_pay.shopping.checkout.error');
@@ -180,17 +181,5 @@ class PaymentController extends AbstractShoppingController
             'id' => $orderId,
             'OrderStatus' => $statuses,
         ]);
-    }
-
-    private function hasSubscriptionItem(Order $Order): bool
-    {
-        foreach ($Order->getProductOrderItems() as $item) {
-            $Period = $item->getProductClass()->getSubscriptionPeriod();
-            if ($Period && $Period->getId() > 0) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

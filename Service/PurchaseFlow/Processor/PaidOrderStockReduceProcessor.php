@@ -5,8 +5,9 @@ namespace Plugin\UnivaPay\Service\PurchaseFlow\Processor;
 use Doctrine\DBAL\LockMode;
 use Eccube\Entity\ItemHolderInterface;
 use Eccube\Entity\Order;
-use Eccube\Service\PurchaseFlow\Processor\StockReduceProcessor;
+use Doctrine\ORM\EntityManagerInterface;
 use Eccube\Service\PurchaseFlow\PurchaseContext;
+use Eccube\Service\PurchaseFlow\PurchaseProcessor;
 use Plugin\UnivaPay\Service\PurchaseFlow\PaidOrderPurchaseContext;
 use Plugin\UnivaPay\Util\UnivaPayLogger;
 
@@ -15,12 +16,31 @@ use Plugin\UnivaPay\Util\UnivaPayLogger;
  * PaidOrderPurchaseContext: UnivaPay already charged, so the order must be recorded and the admin decides
  * whether to ship or cancel. Cancel restores stock via core rollback.
  */
-class PaidOrderStockReduceProcessor extends StockReduceProcessor
+class PaidOrderStockReduceProcessor implements PurchaseProcessor
 {
+    private $inner;
+    private $entityManager;
+
+    public function __construct(PurchaseProcessor $inner, EntityManagerInterface $entityManager)
+    {
+        $this->inner = $inner;
+        $this->entityManager = $entityManager;
+    }
+
+    public function commit(ItemHolderInterface $target, PurchaseContext $context)
+    {
+        $this->inner->commit($target, $context);
+    }
+
+    public function rollback(ItemHolderInterface $itemHolder, PurchaseContext $context)
+    {
+        $this->inner->rollback($itemHolder, $context);
+    }
+
     public function prepare(ItemHolderInterface $itemHolder, PurchaseContext $context)
     {
         if (!$context instanceof PaidOrderPurchaseContext) {
-            parent::prepare($itemHolder, $context);
+            $this->inner->prepare($itemHolder, $context);
 
             return;
         }

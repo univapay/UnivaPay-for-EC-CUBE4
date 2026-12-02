@@ -2,6 +2,7 @@
 
 namespace Plugin\UnivaPay\Util;
 
+use Eccube\Entity\ItemHolderInterface;
 use Eccube\Service\CartService;
 use Plugin\UnivaPay\Entity\SubscriptionPeriod;
 
@@ -18,11 +19,15 @@ class SubscriptionCartChecker
     {
         $Cart = $this->cartService->getCart();
 
-        if ($Cart === null) {
-            return false;
-        }
+        return $Cart !== null && self::holdsSubscription($Cart);
+    }
 
-        foreach ($Cart->getCartItems() as $item) {
+    /**
+     * Works for both Cart and Order.
+     */
+    public static function holdsSubscription(ItemHolderInterface $holder): bool
+    {
+        foreach ($holder->getItems() as $item) {
             $ProductClass = $item->getProductClass();
             if ($ProductClass === null) {
                 continue;
