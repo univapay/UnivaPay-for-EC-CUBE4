@@ -4,13 +4,15 @@ namespace Plugin\UnivaPay\Tests\Service;
 
 use Eccube\Entity\Master\OrderStatus;
 use Eccube\Entity\Order;
-use Eccube\Service\PurchaseFlow\PurchaseContext;
 use Eccube\Exception\ShoppingException;
+use Eccube\Service\PurchaseFlow\PurchaseContext;
 use Eccube\Tests\EccubeTestCase;
+use Plugin\UnivaPay\Entity\Master\UnivaPayOrderStatus;
 use Plugin\UnivaPay\Service\OrderPaymentFinalizer;
 use UnivaPay\Models\Charge;
 use UnivaPay\Models\ChargeStatus;
 use UnivaPay\Models\GenericMetadata;
+use UnivaPay\Models\Subscription;
 
 class OrderPaymentFinalizerTest extends EccubeTestCase
 {
@@ -125,6 +127,58 @@ class OrderPaymentFinalizerTest extends EccubeTestCase
         static::getContainer()->get('eccube.purchase.flow.shopping')->prepare($Order, new PurchaseContext());
     }
 
+    public function testLinksFrozenSubscriptionParent()
+    {
+        $Order = $this->createFrozenOrder();
+        $Order->setAddPoint(100);
+        $stock = $this->firstStock($Order);
+
+        $this->assertTrue($this->finalizer->finalizeSubscription($Order, $this->subscriptionFor($Order)));
+
+        $this->assertSame(UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_ACTIVE, $Order->getOrderStatus()->getId());
+        $this->assertSame('sub-1', $Order->getUnivapayParentSubscriptionId());
+        $this->assertEquals(0, $Order->getAddPoint());
+        $this->assertSame($stock, $this->firstStock($Order), 'child orders reduce stock, not the parent');
+        $this->assertFalse($this->finalizer->finalizeSubscription($Order, $this->subscriptionFor($Order)));
+    }
+
+    public static function rejectedSubscriptions(): array
+    {
+        return [
+            'tampered amount' => [fn (Subscription $s) => $s->setAmount(1)],
+            'tampered initial amount' => [fn (Subscription $s) => $s->setInitialAmount(1)],
+            'other order' => [fn (Subscription $s) => $s->setMetadata(self::metadata('other', 'subscriptionOrderNo'))],
+            'unpaid' => [fn (Subscription $s) => $s->setStatus('unpaid')],
+        ];
+    }
+
+    /**
+     * @dataProvider rejectedSubscriptions
+     */
+    public function testLeavesSubscriptionParentPending(callable $tamper)
+    {
+        $Order = $this->createFrozenOrder();
+        $subscription = $this->subscriptionFor($Order);
+        $tamper($subscription);
+
+        $this->assertFalse($this->finalizer->finalizeSubscription($Order, $subscription));
+        $this->assertSame(OrderStatus::PENDING, $Order->getOrderStatus()->getId());
+        $this->assertNull($Order->getUnivapayParentSubscriptionId());
+    }
+
+    private function subscriptionFor(Order $Order): Subscription
+    {
+        $subscription = new Subscription();
+        $subscription->setId('sub-1');
+        $subscription->setStatus('current');
+        $subscription->setAmount(OrderPaymentFinalizer::subscriptionAmount($Order));
+        $subscription->setInitialAmount((int) $Order->getPaymentTotal());
+        $subscription->setCurrency($Order->getCurrencyCode());
+        $subscription->setMetadata(self::metadata($Order->getOrderNo(), 'subscriptionOrderNo'));
+
+        return $subscription;
+    }
+
     private function createFrozenOrder(): Order
     {
         $Order = $this->createOrder($this->createCustomer());
@@ -153,10 +207,10 @@ class OrderPaymentFinalizerTest extends EccubeTestCase
         return $charge;
     }
 
-    private static function metadata(string $orderNo): GenericMetadata
+    private static function metadata(string $orderNo, string $key = 'orderNo'): GenericMetadata
     {
         $metadata = new GenericMetadata();
-        $metadata->addAdditionalProperty('orderNo', $orderNo);
+        $metadata->addAdditionalProperty($key, $orderNo);
 
         return $metadata;
     }

@@ -4,9 +4,12 @@ namespace Plugin\UnivaPay\Util;
 
 require_once __DIR__.'/../Resource/autoload.php';
 
+use CoreInterfaces\Core\Request\RequestInterface;
+use CoreInterfaces\Sdk\ConverterInterface;
 use Plugin\UnivaPay\Entity\Config;
 use Psr\Log\LoggerInterface;
 use UnivaPay\Authentication\BearerAuthCredentialsBuilder;
+use UnivaPay\Http\HttpCallBack;
 use UnivaPay\Logging\LoggingConfigurationBuilder;
 use UnivaPay\Logging\RequestLoggingConfigurationBuilder;
 use UnivaPay\Logging\ResponseLoggingConfigurationBuilder;
@@ -42,6 +45,13 @@ class SDK
                 )
             )
             ->baseUrl($config->getApiUrl())
+            // Local testing only: the local API routes by Host.
+            ->httpCallback(new class extends HttpCallBack {
+                public function callOnBeforeWithConversion(RequestInterface $request, ConverterInterface $converter)
+                {
+                    $request->addHeader('Host', 'localhost');
+                }
+            })
             ->loggingConfiguration(
                 LoggingConfigurationBuilder::init()->logger($this->logger)
                     ->level(\Psr\Log\LogLevel::INFO)
@@ -222,10 +232,10 @@ class SDK
         });
     }
 
-    public function getSubscription(string $subscriptionId)
+    public function getSubscription(string $subscriptionId, bool $polling = false)
     {
-        return $this->execute('get subscription', $subscriptionId, function () use ($subscriptionId) {
-            return $this->client->getSubscriptionsApi()->getSubscription($this->client->getCurrentStoreId(), $subscriptionId);
+        return $this->execute('get subscription', $subscriptionId, function () use ($subscriptionId, $polling) {
+            return $this->client->getSubscriptionsApi()->getSubscription($this->client->getCurrentStoreId(), $subscriptionId, $polling ?: null);
         });
     }
 

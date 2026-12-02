@@ -10,11 +10,6 @@ use Eccube\Service\Payment\PaymentMethodInterface;
 use Eccube\Service\Payment\PaymentResult;
 use Eccube\Service\PurchaseFlow\PurchaseContext;
 use Eccube\Service\PurchaseFlow\PurchaseFlow;
-use Plugin\UnivaPay\Entity\Master\UnivaPayOrderStatus;
-use Plugin\UnivaPay\Repository\ConfigRepository;
-use Plugin\UnivaPay\Util\SDK;
-use Plugin\UnivaPay\Util\SubscriptionMetadata;
-use Plugin\UnivaPay\Util\UnivaPayLogger;
 use Symfony\Component\Form\FormInterface;
 
 /**
@@ -43,21 +38,14 @@ class CreditCard implements PaymentMethodInterface
     private $purchaseFlow;
 
     /**
-     * @var ConfigRepository
-     */
-    protected $Config;
-
-    /**
      * CreditCard constructor.
      */
     public function __construct(
         OrderStatusRepository $orderStatusRepository,
         PurchaseFlow $shoppingPurchaseFlow,
-        ConfigRepository $configRepository,
     ) {
         $this->orderStatusRepository = $orderStatusRepository;
         $this->purchaseFlow = $shoppingPurchaseFlow;
-        $this->Config = $configRepository;
     }
 
     /**
@@ -98,50 +86,18 @@ class CreditCard implements PaymentMethodInterface
     /**
      * 注文時に呼び出される.
      *
-     * クレジットカードの決済処理を行う.
+     * Widget payments complete through PaymentController; reaching core checkout means a direct post
      *
      * @return PaymentResult
      */
     public function checkout()
     {
-        if ($this->Order->getUnivapayParentSubscriptionId()) {
-            $OrderStatus = $this->orderStatusRepository->find(UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_ACTIVE);
-            $this->Order->setOrderStatus($OrderStatus);
+        $this->Order->setOrderStatus($this->orderStatusRepository->find(OrderStatus::PROCESSING));
+        $this->purchaseFlow->rollback($this->Order, new PurchaseContext());
 
-            SubscriptionMetadata::saveCheckoutPeriod($this->Order);
-            try {
-                $sdk = new SDK($this->Config->findOneById(1));
-                SubscriptionMetadata::update(
-                    $this->Order,
-                    $sdk->getSubscription(
-                        $this->Order->getUnivapayParentSubscriptionId()
-                    )
-                );
-            } catch (\Throwable $e) {
-                UnivaPayLogger::get()->warning(
-                    'Subscription metadata refresh failed at checkout',
-                    [
-                        'subscription_id' => $this->Order->getUnivapayParentSubscriptionId(),
-                        'error' => $e->getMessage(),
-                    ]
-                );
-            }
-            $this->Order->setAddPoint(0);
-
-            $this->purchaseFlow->rollback($this->Order, new PurchaseContext());
-
-            $result = new PaymentResult();
-            $result->setSuccess(true);
-        } else {
-            $OrderStatus = $this->orderStatusRepository->find(OrderStatus::PROCESSING);
-            $this->Order->setOrderStatus($OrderStatus);
-
-            $this->purchaseFlow->rollback($this->Order, new PurchaseContext());
-
-            $result = new PaymentResult();
-            $result->setSuccess(false);
-            $result->setErrors([trans('univa_pay.shopping.checkout.error')]);
-        }
+        $result = new PaymentResult();
+        $result->setSuccess(false);
+        $result->setErrors([trans('univa_pay.shopping.checkout.error')]);
 
         return $result;
     }

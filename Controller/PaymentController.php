@@ -10,6 +10,7 @@ use Eccube\Repository\Master\OrderStatusRepository;
 use Eccube\Repository\OrderRepository;
 use Eccube\Service\CartService;
 use Eccube\Service\OrderHelper;
+use Plugin\UnivaPay\Entity\Master\UnivaPayOrderStatus;
 use Plugin\UnivaPay\Repository\ConfigRepository;
 use Plugin\UnivaPay\Service\OrderPaymentFinalizer;
 use Plugin\UnivaPay\Util\PaymentMethodChecker;
@@ -21,7 +22,7 @@ use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Routing\Annotation\Route;
 
 /**
- * One-time purchase: the order is frozen before the widget charges, so the cart cannot change while paying.
+ * One-time and subscription purchase: the order is frozen before the widget charges, so the cart cannot change while paying.
  */
 class PaymentController extends AbstractShoppingController
 {
@@ -71,7 +72,7 @@ class PaymentController extends AbstractShoppingController
 
         $preOrderId = $this->cartService->getPreOrderId();
         $Order = $preOrderId ? $this->orderHelper->getPurchaseProcessingOrder($preOrderId) : null;
-        if (!$Order || !PaymentMethodChecker::isUnivaPay($Order) || $this->hasSubscriptionItem($Order)) {
+        if (!$Order || !PaymentMethodChecker::isUnivaPay($Order)) {
             return $this->json(['error' => trans('univa_pay.shopping.checkout.start_error')], 400);
         }
 
@@ -93,9 +94,12 @@ class PaymentController extends AbstractShoppingController
         $this->entityManager->flush();
         $this->session->set(self::SESSION_FROZEN_ORDER_ID, $Order->getId());
 
+        $isSubscription = $this->hasSubscriptionItem($Order);
+
         return $this->json([
             'orderNo' => $Order->getOrderNo(),
-            'amount' => (int) $Order->getPaymentTotal(),
+            'amount' => $isSubscription ? OrderPaymentFinalizer::subscriptionAmount($Order) : (int) $Order->getPaymentTotal(),
+            'initialAmount' => (int) $Order->getPaymentTotal(),
             'currency' => $Order->getCurrencyCode(),
         ]);
     }
@@ -110,7 +114,7 @@ class PaymentController extends AbstractShoppingController
         $this->isTokenValid();
 
         $Order = $this->findFrozenOrder(OrderStatus::PENDING);
-        if ($Order && $Order->getUnivapayChargeId() === null) {
+        if ($Order && $Order->getUnivapayChargeId() === null && $Order->getUnivapayParentSubscriptionId() === null) {
             $Order->setOrderStatus($this->orderStatusRepository->find(OrderStatus::PROCESSING));
             $this->entityManager->flush();
         }
@@ -125,26 +129,32 @@ class PaymentController extends AbstractShoppingController
     {
         $this->isTokenValid();
 
-        $chargeId = (string) $request->request->get('charge_id', '');
-        $Order = $this->findFrozenOrder(OrderStatus::PENDING, OrderStatus::NEW, OrderStatus::PAID);
-        if ($chargeId === '' || !$Order) {
+        $Order = $this->findFrozenOrder(OrderStatus::PENDING, OrderStatus::NEW, OrderStatus::PAID, UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_ACTIVE);
+        $isSubscription = $Order && $this->hasSubscriptionItem($Order);
+        $id = (string) $request->request->get($isSubscription ? 'subscription_id' : 'charge_id', '');
+        if ($id === '' || !$Order) {
             $this->addError('univa_pay.shopping.checkout.error');
 
             return $this->redirectToRoute('shopping_error');
         }
 
         try {
-            $charge = (new SDK($this->configRepository->findOneById(1)))->getCharge($chargeId, true);
-            $this->finalizer->finalize($Order, $charge);
+            $sdk = new SDK($this->configRepository->findOneById(1));
+            if ($isSubscription) {
+                $this->finalizer->finalizeSubscription($Order, $sdk->getSubscription($id, true));
+            } else {
+                $this->finalizer->finalize($Order, $sdk->getCharge($id, true));
+            }
         } catch (\Throwable $e) {
             UnivaPayLogger::get()->error('Browser payment completion failed', [
                 'order_id' => $Order->getId(),
-                'charge_id' => $chargeId,
+                'id' => $id,
                 'error' => $e->getMessage(),
             ]);
         }
 
-        if ($Order->getUnivapayChargeId() !== $chargeId) {
+        $linkedId = $isSubscription ? $Order->getUnivapayParentSubscriptionId() : $Order->getUnivapayChargeId();
+        if ($linkedId !== $id) {
             $this->addError('univa_pay.shopping.checkout.pending');
 
             return $this->redirectToRoute('shopping_error');

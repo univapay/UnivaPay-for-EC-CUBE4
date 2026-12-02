@@ -19,6 +19,7 @@ use Plugin\UnivaPay\Util\UnivaPayLogger;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use UnivaPay\Models\Subscription;
 
 class WebhookController extends AbstractController
 {
@@ -133,6 +134,8 @@ class WebhookController extends AbstractController
 
                 return new Response('Acknowledged', 200);
             }
+
+            $this->linkFrozenParent($sdk, $data->data->id);
 
             // One shared guard for subscription order creation.
             $guard = new ChargeOrderDuplicationPrevention(
@@ -271,6 +274,32 @@ class WebhookController extends AbstractController
         $this->finalizer->finalize($Order, $charge);
 
         return new Response('Successfully accepted', 200);
+    }
+
+    /**
+     * Links the parent order whose browser never came back (tab closed, network lost) before its first child is created.
+     */
+    private function linkFrozenParent(SDK $sdk, string $subscriptionId): void
+    {
+        if ($this->Order->findOneBy(['univa_pay_parent_subscription_id' => $subscriptionId])) {
+            return;
+        }
+
+        $subscription = $sdk->getSubscription($subscriptionId);
+        $metadata = $subscription instanceof Subscription ? $subscription->getMetadata() : null;
+        $orderNo = $metadata ? $metadata->findAdditionalProperty('subscriptionOrderNo') : null;
+        $Order = $orderNo ? $this->Order->findOneBy(['order_no' => (string) $orderNo]) : null;
+
+        if (!$Order || !PaymentMethodChecker::isUnivaPay($Order)) {
+            UnivaPayLogger::get()->warning('Webhook: no order for subscription', [
+                'subscription_id' => $subscriptionId,
+                'subscription_order_no' => $orderNo,
+            ]);
+
+            return;
+        }
+
+        $this->finalizer->finalizeSubscription($Order, $subscription);
     }
 
     private function isHeaderAuthValid(Request $request, Config $config): bool

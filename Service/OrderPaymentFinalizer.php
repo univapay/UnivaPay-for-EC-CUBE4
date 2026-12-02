@@ -11,14 +11,18 @@ use Eccube\Entity\Master\OrderStatus;
 use Eccube\Entity\Order;
 use Eccube\Repository\Master\OrderStatusRepository;
 use Eccube\Service\MailService;
-use Plugin\UnivaPay\Service\PurchaseFlow\PaidOrderPurchaseContext;
 use Eccube\Service\PurchaseFlow\PurchaseFlow;
+use Plugin\UnivaPay\Entity\Master\UnivaPayOrderStatus;
+use Plugin\UnivaPay\Service\PurchaseFlow\PaidOrderPurchaseContext;
+use Plugin\UnivaPay\Util\SubscriptionMetadata;
 use Plugin\UnivaPay\Util\UnivaPayLogger;
 use UnivaPay\Models\Charge;
 use UnivaPay\Models\ChargeStatus;
+use UnivaPay\Models\Subscription;
+use UnivaPay\Models\SubscriptionStatus;
 
 /**
- * Completes a PENDING one-time order from its UnivaPay charge.
+ * Completes a PENDING order from its UnivaPay charge (one-time) or subscription (subscription parent).
  */
 class OrderPaymentFinalizer
 {
@@ -113,6 +117,110 @@ class OrderPaymentFinalizer
         }
 
         return $completed;
+    }
+
+    /**
+     * Links a PENDING subscription parent order to its UnivaPay subscription.
+     * The parent holds no stock or points; child orders created from the webhook do.
+     *
+     * @return bool true when this call linked the order
+     */
+    public function finalizeSubscription(Order $Order, Subscription $subscription): bool
+    {
+        $linked = $this->entityManager->wrapInTransaction(function (EntityManagerInterface $em) use ($Order, $subscription) {
+            $em->refresh($Order, LockMode::PESSIMISTIC_WRITE);
+
+            $context = [
+                'order_id' => $Order->getId(),
+                'order_subscription_id' => $Order->getUnivapayParentSubscriptionId(),
+                'subscription_id' => $subscription->getId(),
+                'status' => $subscription->getStatus(),
+            ];
+
+            if ($Order->getUnivapayParentSubscriptionId() !== null) {
+                if ($Order->getUnivapayParentSubscriptionId() !== $subscription->getId()) {
+                    UnivaPayLogger::get()->warning('Second subscription for an already linked order', $context);
+                }
+
+                return false;
+            }
+
+            if ((int) $Order->getOrderStatus()->getId() !== OrderStatus::PENDING) {
+                UnivaPayLogger::get()->warning('Subscription for an order that is not awaiting payment', $context);
+
+                return false;
+            }
+
+            if (!$this->matchesSubscription($Order, $subscription)) {
+                return false;
+            }
+
+            if (in_array($subscription->getStatus(), [SubscriptionStatus::UNPAID, SubscriptionStatus::CANCELED, SubscriptionStatus::SUSPENDED], true)) {
+                UnivaPayLogger::get()->info('Subscription not linkable', $context);
+
+                return false;
+            }
+
+            $Order->setUnivapayParentSubscriptionId($subscription->getId());
+            $Order->setOrderStatus($this->orderStatusRepository->find(UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_ACTIVE));
+            $Order->setAddPoint(0);
+            SubscriptionMetadata::saveCheckoutPeriod($Order);
+            SubscriptionMetadata::update($Order, $subscription);
+
+            foreach ($em->getRepository(Cart::class)->findBy(['pre_order_id' => $Order->getPreOrderId()]) as $Cart) {
+                $em->remove($Cart);
+            }
+            $em->flush();
+
+            return true;
+        });
+
+        if ($linked) {
+            try {
+                $this->mailService->sendOrderMail($Order);
+            } catch (\Throwable $e) {
+                UnivaPayLogger::get()->error('Order mail failed', ['order_id' => $Order->getId(), 'error' => $e->getMessage()]);
+            }
+        }
+
+        return $linked;
+    }
+
+    /**
+     * Recurring amount the widget subscribes to; discounts apply to the first charge only.
+     */
+    public static function subscriptionAmount(Order $Order): int
+    {
+        return (int) $Order->getPaymentTotal() - (int) $Order->getDiscount();
+    }
+
+    private function matchesSubscription(Order $Order, Subscription $subscription): bool
+    {
+        $metadata = $subscription->getMetadata();
+        $orderNo = $metadata ? $metadata->findAdditionalProperty('subscriptionOrderNo') : false;
+        $initialAmount = $subscription->getInitialAmount() ?? $subscription->getAmount();
+
+        if ((string) $orderNo !== (string) $Order->getOrderNo()
+            || $initialAmount !== (int) $Order->getPaymentTotal()
+            || $subscription->getAmount() !== self::subscriptionAmount($Order)
+            || $subscription->getCurrency() !== $Order->getCurrencyCode()
+        ) {
+            UnivaPayLogger::get()->error('Subscription does not match order', [
+                'order_id' => $Order->getId(),
+                'order_no' => $Order->getOrderNo(),
+                'payment_total' => $Order->getPaymentTotal(),
+                'currency' => $Order->getCurrencyCode(),
+                'subscription_id' => $subscription->getId(),
+                'subscription_order_no' => $orderNo,
+                'initial_amount' => $initialAmount,
+                'amount' => $subscription->getAmount(),
+                'subscription_currency' => $subscription->getCurrency(),
+            ]);
+
+            return false;
+        }
+
+        return true;
     }
 
     private function matchesOrder(Order $Order, Charge $charge): bool
