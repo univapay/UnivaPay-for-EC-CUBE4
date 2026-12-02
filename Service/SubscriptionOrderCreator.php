@@ -11,7 +11,7 @@ use Eccube\Repository\OrderRepository;
 use Eccube\Service\OrderHelper;
 use Eccube\Service\PurchaseFlow\Processor\AddPointProcessor;
 use Eccube\Service\PurchaseFlow\Processor\OrderNoProcessor;
-use Eccube\Service\PurchaseFlow\PurchaseContext;
+use Plugin\UnivaPay\Service\PurchaseFlow\PaidOrderPurchaseContext;
 use Eccube\Service\PurchaseFlow\PurchaseFlow;
 use Plugin\UnivaPay\Util\OrderCopier;
 use UnivaPay\Models\Charge;
@@ -84,7 +84,7 @@ class SubscriptionOrderCreator
         $newOrder->setPaymentDate(new \DateTime());
 
         // Run EC-CUBE's purchase flow.
-        $context = new PurchaseContext(
+        $context = new PaidOrderPurchaseContext(
             $newOrder,
             $newOrder->getCustomer()
         );

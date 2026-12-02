@@ -1,15 +1,16 @@
 <?php
 
-namespace Plugin\UnivaPay\Tests\Controller\Api;
+namespace Plugin\UnivaPay\Tests\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Eccube\Entity\Order;
 use Eccube\Repository\OrderRepository;
 use Eccube\Service\MailService;
 use Eccube\Tests\EccubeTestCase;
-use Plugin\UnivaPay\Controller\Api\WebhookController;
+use Plugin\UnivaPay\Controller\WebhookController;
 use Plugin\UnivaPay\Entity\Config;
 use Plugin\UnivaPay\Repository\ConfigRepository;
+use Plugin\UnivaPay\Service\OrderPaymentFinalizer;
 use Plugin\UnivaPay\Service\SubscriptionOrderCreator;
 use Plugin\UnivaPay\Util\SDK;
 use Symfony\Component\HttpFoundation\Request;
@@ -86,7 +87,7 @@ class SubscriptionWebhookIdempotencyTest extends EccubeTestCase
             ->method('createSdk');
 
         $response = $controller->hook(
-            $this->request('charge_updated')
+            $this->request('refund_finished')
         );
 
         $this->assertSame(200, $response->getStatusCode());
@@ -123,6 +124,7 @@ class SubscriptionWebhookIdempotencyTest extends EccubeTestCase
                 $creator ?? $this->createMock(
                     SubscriptionOrderCreator::class
                 ),
+                $this->createMock(OrderPaymentFinalizer::class),
             ])
             ->setMethods(['createSdk'])
             ->getMock();

@@ -21,11 +21,6 @@ class CreditCardExtention extends AbstractTypeExtension
             /** @var Order $data */
             $form = $event->getForm();
 
-            $form->add('univa_pay_charge_id', HiddenType::class, [
-                'required' => false,
-                'mapped' => true, // Orderエンティティに追加したカラムなので、mappedはtrue
-            ]);
-
             $form->add('univa_pay_parent_subscription_id', HiddenType::class, [
                 'required' => false,
                 'mapped' => true,

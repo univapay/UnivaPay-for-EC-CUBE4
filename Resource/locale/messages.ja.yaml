@@ -79,5 +79,7 @@ univa_pay.mypage.subscription.customer_page: お支払い情報の確認・変�
 univa_pay.mypage.subscription.customer_page.note: ご注文時のメールアドレスに届く認証メールからログインしてください。
 univa_pay.shopping.checkout.close: 決済が中断されました
 univa_pay.shopping.checkout.error: カード決済に失敗しました。
+univa_pay.shopping.checkout.pending: お支払いを確認しています。確認でき次第、ご注文完了メールをお送りします。
+univa_pay.shopping.checkout.start_error: ご注文情報を確認できませんでした。お手数ですが、もう一度お試しください。
 univa_pay.subscription.cancel: 解約
 univa_pay.subscription.period: 課金周期

@@ -96,12 +96,13 @@ class SDK
         ]);
     }
 
-    public function getCharge(string $chargeId)
+    public function getCharge(string $chargeId, bool $polling = false)
     {
-        return $this->execute('get charge', $chargeId, function () use ($chargeId) {
+        return $this->execute('get charge', $chargeId, function () use ($chargeId, $polling) {
             return $this->client->getChargesApi()->getCharge(
                 $this->client->getCurrentStoreId(),
-                $chargeId
+                $chargeId,
+                $polling ?: null
             );
         });
     }

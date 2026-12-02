@@ -1,6 +1,6 @@
 <?php
 
-namespace Plugin\UnivaPay\Controller\Api;
+namespace Plugin\UnivaPay\Controller;
 
 use Eccube\Controller\AbstractController;
 use Eccube\Entity\Order;
@@ -9,8 +9,10 @@ use Eccube\Service\MailService;
 use Plugin\UnivaPay\Entity\Config;
 use Plugin\UnivaPay\Entity\Master\UnivaPayOrderStatus;
 use Plugin\UnivaPay\Repository\ConfigRepository;
+use Plugin\UnivaPay\Service\OrderPaymentFinalizer;
 use Plugin\UnivaPay\Service\SubscriptionOrderCreator;
 use Plugin\UnivaPay\Util\ChargeOrderDuplicationPrevention;
+use Plugin\UnivaPay\Util\PaymentMethodChecker;
 use Plugin\UnivaPay\Util\SDK;
 use Plugin\UnivaPay\Util\SubscriptionMetadata;
 use Plugin\UnivaPay\Util\UnivaPayLogger;
@@ -26,16 +28,20 @@ class WebhookController extends AbstractController
 
     private $orderCreator;
 
+    private $finalizer;
+
     public function __construct(
         ConfigRepository $configRepository,
         OrderRepository $orderRepository,
         MailService $mailService,
         SubscriptionOrderCreator $orderCreator,
+        OrderPaymentFinalizer $finalizer,
     ) {
         $this->Config = $configRepository;
         $this->Order = $orderRepository;
         $this->mailService = $mailService;
         $this->orderCreator = $orderCreator;
+        $this->finalizer = $finalizer;
     }
 
     /**
@@ -74,7 +80,10 @@ class WebhookController extends AbstractController
                 return new Response('Ignored: invalid payload', 200);
             }
 
-            // This controller handles only subscription payment events.
+            if (in_array($data->event, ['charge_finished', 'charge_updated'], true)) {
+                return $this->handleOneTimeCharge($data, $config);
+            }
+
             if (!in_array(
                 $data->event,
                 ['subscription_payment', 'subscription_failure'],
@@ -229,16 +238,57 @@ class WebhookController extends AbstractController
         return new Response('Successfully accepted', 200);
     }
 
+    /**
+     * Completes a one-time order whose browser never came back (tab closed, network lost).
+     */
+    private function handleOneTimeCharge($data, Config $config): Response
+    {
+        if (!isset($data->data->id) || !is_string($data->data->id) || $data->data->id === '') {
+            return new Response('Ignored: invalid charge payload', 200);
+        }
+
+        // Re-fetch: the payload is not trusted
+        $charge = $this->createSdk($config)->getCharge($data->data->id);
+
+        // Subscription charges are handled by subscription_payment / subscription_failure
+        if ($charge->getSubscriptionId()) {
+            return new Response('Ignored: subscription charge', 200);
+        }
+
+        $metadata = $charge->getMetadata();
+        $orderNo = $metadata ? $metadata->findAdditionalProperty('orderNo') : false;
+        $Order = $orderNo !== false ? $this->Order->findOneBy(['order_no' => (string) $orderNo]) : null;
+
+        if (!$Order || !PaymentMethodChecker::isUnivaPay($Order)) {
+            UnivaPayLogger::get()->warning('Charge has no matching UnivaPay order', [
+                'charge_id' => $charge->getId(),
+                'order_no' => $orderNo,
+            ]);
+
+            return new Response('Acknowledged', 200);
+        }
+
+        $this->finalizer->finalize($Order, $charge);
+
+        return new Response('Successfully accepted', 200);
+    }
+
     private function isHeaderAuthValid(Request $request, Config $config): bool
     {
         if (empty($config->getWebhookAuth())) {
             return true;
         }
 
-        $authHeader = $request->headers->get('Authorization') || $request->headers->get('authorization');
+        $authHeader = (string) $request->headers->get('Authorization', '');
 
-        if ($config->getWebhookAuth() !== $authHeader) {
-            UnivaPayLogger::get()->info('Invalid webhook authorization attempt', ['provided' => $authHeader]);
+        if ($authHeader === '') {
+            UnivaPayLogger::get()->warning('Webhook Authorization header missing');
+
+            return false;
+        }
+
+        if (!hash_equals((string) $config->getWebhookAuth(), $authHeader)) {
+            UnivaPayLogger::get()->info('Invalid webhook authorization attempt');
 
             return false;
         }

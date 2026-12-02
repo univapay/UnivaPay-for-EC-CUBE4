@@ -16,7 +16,6 @@ use Plugin\UnivaPay\Util\SDK;
 use Plugin\UnivaPay\Util\SubscriptionMetadata;
 use Plugin\UnivaPay\Util\UnivaPayLogger;
 use Symfony\Component\Form\FormInterface;
-use UnivaPay\Models\ChargeStatus;
 
 /**
  * クレジットカード(トークン決済)の決済処理を行う.
@@ -105,31 +104,10 @@ class CreditCard implements PaymentMethodInterface
      */
     public function checkout()
     {
-        // One Time Purchase
-        if ($this->Order->getUnivapayChargeId()) {
-            $OrderStatus = $this->orderStatusRepository->find(OrderStatus::NEW);
-            $this->Order->setOrderStatus($OrderStatus);
-
-            $this->purchaseFlow->commit($this->Order, new PurchaseContext());
-
-            $util = new SDK($this->Config->findOneById(1));
-            $charge = $util->getCharge($this->Order->getUnivapayChargeId());
-
-            // TODO: check payment type, some payment type only do auto capture
-            if ($charge->getStatus() === ChargeStatus::SUCCESSFUL) {
-                $OrderStatus = $this->orderStatusRepository->find(OrderStatus::PAID);
-                $this->Order->setOrderStatus($OrderStatus);
-                $this->Order->setPaymentDate(new \DateTime());
-            }
-
-            $result = new PaymentResult();
-            $result->setSuccess(true);
-        }
-        // Subscription Purchase
-        elseif ($this->Order->getUnivapayParentSubscriptionId()) {
+        if ($this->Order->getUnivapayParentSubscriptionId()) {
             $OrderStatus = $this->orderStatusRepository->find(UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_ACTIVE);
             $this->Order->setOrderStatus($OrderStatus);
-            // The parent is a subscription template, not a charged order
+
             SubscriptionMetadata::saveCheckoutPeriod($this->Order);
             try {
                 $sdk = new SDK($this->Config->findOneById(1));
@@ -140,7 +118,6 @@ class CreditCard implements PaymentMethodInterface
                     )
                 );
             } catch (\Throwable $e) {
-                // Metadata failure must not invalidate a completed checkout so a warn
                 UnivaPayLogger::get()->warning(
                     'Subscription metadata refresh failed at checkout',
                     [

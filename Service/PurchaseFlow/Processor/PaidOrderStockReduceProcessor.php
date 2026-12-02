@@ -7,16 +7,24 @@ use Eccube\Entity\ItemHolderInterface;
 use Eccube\Entity\Order;
 use Eccube\Service\PurchaseFlow\Processor\StockReduceProcessor;
 use Eccube\Service\PurchaseFlow\PurchaseContext;
+use Plugin\UnivaPay\Service\PurchaseFlow\PaidOrderPurchaseContext;
 use Plugin\UnivaPay\Util\UnivaPayLogger;
 
 /**
- * Core StockReduceProcessor, except stock may go negative: a subscription order is already charged by UnivaPay,
- * so the order must be recorded and the admin decides whether to ship or cancel. Cancel restores stock via core rollback.
+ * Decorates core's shopping-flow StockReduceProcessor. Same behaviour, except stock may go negative for a
+ * PaidOrderPurchaseContext: UnivaPay already charged, so the order must be recorded and the admin decides
+ * whether to ship or cancel. Cancel restores stock via core rollback.
  */
-class SubscriptionOrderStockReduceProcessor extends StockReduceProcessor
+class PaidOrderStockReduceProcessor extends StockReduceProcessor
 {
     public function prepare(ItemHolderInterface $itemHolder, PurchaseContext $context)
     {
+        if (!$context instanceof PaidOrderPurchaseContext) {
+            parent::prepare($itemHolder, $context);
+
+            return;
+        }
+
         if (!$itemHolder instanceof Order) {
             return;
         }
@@ -36,7 +44,8 @@ class SubscriptionOrderStockReduceProcessor extends StockReduceProcessor
             $ProductClass->setStock($stock);
 
             if ($stock < 0) {
-                UnivaPayLogger::get()->warning('Subscription renewal reduced stock below zero', [
+                UnivaPayLogger::get()->warning('Paid order reduced stock below zero', [
+                    'order_id' => $itemHolder->getId(),
                     'parent_subscription_id' => $itemHolder->getUnivapayParentSubscriptionId(),
                     'product_class_id' => $ProductClass->getId(),
                     'stock' => $stock,
