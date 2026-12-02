@@ -3,9 +3,9 @@
 namespace Plugin\UnivaPay\Service\PurchaseFlow\Processor;
 
 use Doctrine\DBAL\LockMode;
+use Doctrine\ORM\EntityManagerInterface;
 use Eccube\Entity\ItemHolderInterface;
 use Eccube\Entity\Order;
-use Doctrine\ORM\EntityManagerInterface;
 use Eccube\Service\PurchaseFlow\PurchaseContext;
 use Eccube\Service\PurchaseFlow\PurchaseProcessor;
 use Plugin\UnivaPay\Service\PurchaseFlow\PaidOrderPurchaseContext;

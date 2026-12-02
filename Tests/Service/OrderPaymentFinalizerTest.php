@@ -138,7 +138,7 @@ class OrderPaymentFinalizerTest extends EccubeTestCase
         $this->assertSame(UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_ACTIVE, $Order->getOrderStatus()->getId());
         $this->assertSame('sub-1', $Order->getUnivapayParentSubscriptionId());
         $this->assertEquals(0, $Order->getAddPoint());
-        $this->assertSame($stock, $this->firstStock($Order), 'child orders reduce stock, not the parent');
+        $this->assertSame($stock, $this->firstStock($Order), 'child orders reduce stock, not the subscription order template');
         $this->assertFalse($this->finalizer->finalizeSubscription($Order, $this->subscriptionFor($Order)));
     }
 

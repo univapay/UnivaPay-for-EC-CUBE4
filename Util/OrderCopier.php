@@ -7,7 +7,7 @@ use Eccube\Entity\Order;
 class OrderCopier
 {
     /**
-     * Copies an order to build a subscription parent or child order. Discount and point items are copied only
+     * Copies an order to build a subscription order template or child order. Discount and point items are copied only
      * with $keepDiscounts, for the first charge. The caller sets order number, charge id, status and payment date.
      */
     public static function copy(Order $source, bool $keepDiscounts = false): Order

@@ -159,7 +159,7 @@ class WebhookController extends AbstractController
             if (!$created) {
                 if (!$order) {
                     UnivaPayLogger::get()->warning(
-                        'Subscription parent not found or inactive',
+                        'Subscription order template not found or inactive',
                         [
                             'subscription_id' => $data->data->id,
                             'charge_id' => $charge->getId(),
@@ -183,7 +183,7 @@ class WebhookController extends AbstractController
             return new Response('Acknowledged', 200);
         }
 
-        // Refreshing the parent metadata after recording/ack-ing the charge
+        // Refreshing the subscription order template metadata after recording/ack-ing the charge
         // A lookup failure does not and should not undo the created order
         try {
             $parent = $this->Order->findOneBy([
@@ -281,7 +281,7 @@ class WebhookController extends AbstractController
     }
 
     /**
-     * Links the parent order whose browser never came back (tab closed, network lost) before its first child is created.
+     * Links the subscription order template whose browser never came back (tab closed, network lost) before its first child is created.
      */
     private function linkFrozenParent(SDK $sdk, string $subscriptionId): ?Subscription
     {

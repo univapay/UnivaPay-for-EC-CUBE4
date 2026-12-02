@@ -44,7 +44,7 @@ class ChargeOrderDuplicationPrevention
             return [false, $existing];
         }
 
-        // Subscription parent => Shared lock target
+        // Subscription order template => Shared lock target
         $parent = $this->orders->findOneBy([
             'univa_pay_parent_subscription_id' => $subscriptionId,
             'OrderStatus' => UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_ACTIVE,

@@ -22,7 +22,7 @@ use UnivaPay\Models\Subscription;
 use UnivaPay\Models\SubscriptionStatus;
 
 /**
- * Completes a PENDING order from its UnivaPay charge (one-time) or subscription (subscription parent).
+ * Completes a PENDING order from its UnivaPay charge (one-time) or subscription (subscription order template).
  */
 class OrderPaymentFinalizer
 {
@@ -57,53 +57,9 @@ class OrderPaymentFinalizer
         $completed = $this->entityManager->wrapInTransaction(function (EntityManagerInterface $em) use ($Order, $charge) {
             $em->refresh($Order, LockMode::PESSIMISTIC_WRITE);
 
-            $status = (int) $Order->getOrderStatus()->getId();
-
-            if ($Order->getUnivapayChargeId() !== null) {
-                if ($Order->getUnivapayChargeId() !== $charge->getId()) {
-                    $this->warn('Second charge for an already completed order', $Order, $charge);
-                } elseif ($status === OrderStatus::NEW && $charge->getStatus() === ChargeStatus::SUCCESSFUL) {
-                    // Bank transfer / konbini paid later
-                    $this->markPaid($Order);
-                }
-
-                return false;
-            }
-
-            if ($status !== OrderStatus::PENDING) {
-                $this->warn('Charge for an order that is not awaiting payment', $Order, $charge);
-
-                return false;
-            }
-
-            if (!$this->matchesOrder($Order, $charge)) {
-                return false;
-            }
-
-            $newStatus = self::STATUS_BY_CHARGE[$charge->getStatus()] ?? null;
-            if ($newStatus === null) {
-                UnivaPayLogger::get()->info('Charge not completable yet', [
-                    'order_id' => $Order->getId(),
-                    'charge_id' => $charge->getId(),
-                    'status' => $charge->getStatus(),
-                ]);
-
-                return false;
-            }
-
-            $Order->setUnivapayChargeId($charge->getId());
-            // Core shopping flow so other plugins' purchase processors run; the context allows negative stock
-            $context = new PaidOrderPurchaseContext(null, $Order->getCustomer());
-            $this->purchaseFlow->prepare($Order, $context);
-            $this->purchaseFlow->commit($Order, $context);
-            if ($newStatus === OrderStatus::PAID) {
-                $this->markPaid($Order);
-            }
-
-            $this->deleteCart($em, $Order);
-            $em->flush();
-
-            return true;
+            return $Order->getUnivapayChargeId() === null
+                ? $this->complete($em, $Order, $charge)
+                : $this->applyLaterEvent($Order, $charge);
         });
 
         if ($completed) {
@@ -113,9 +69,60 @@ class OrderPaymentFinalizer
         return $completed;
     }
 
+    private function complete(EntityManagerInterface $em, Order $Order, Charge $charge): bool
+    {
+        if ((int) $Order->getOrderStatus()->getId() !== OrderStatus::PENDING) {
+            $this->warn('Charge for an order that is not awaiting payment', $Order, $charge);
+
+            return false;
+        }
+
+        if (!$this->matchesOrder($Order, $charge)) {
+            return false;
+        }
+
+        $newStatus = self::STATUS_BY_CHARGE[$charge->getStatus()] ?? null;
+        if ($newStatus === null) {
+            UnivaPayLogger::get()->info('Charge not completable yet', [
+                'order_id' => $Order->getId(),
+                'charge_id' => $charge->getId(),
+                'status' => $charge->getStatus(),
+            ]);
+
+            return false;
+        }
+
+        $Order->setUnivapayChargeId($charge->getId());
+        $context = new PaidOrderPurchaseContext(null, $Order->getCustomer());
+        $this->purchaseFlow->prepare($Order, $context);
+        $this->purchaseFlow->commit($Order, $context);
+        if ($newStatus === OrderStatus::PAID) {
+            $this->markPaid($Order);
+        }
+
+        $this->deleteCart($em, $Order);
+        $em->flush();
+
+        return true;
+    }
+
     /**
-     * Links a PENDING subscription parent order to its UnivaPay subscription.
-     * The parent holds no stock or points; child orders created from the webhook do.
+     * Charge event for an order that already has its charge
+     */
+    private function applyLaterEvent(Order $Order, Charge $charge): bool
+    {
+        if ($Order->getUnivapayChargeId() !== $charge->getId()) {
+            $this->warn('Second charge for an already completed order', $Order, $charge);
+        } elseif ((int) $Order->getOrderStatus()->getId() === OrderStatus::NEW && $charge->getStatus() === ChargeStatus::SUCCESSFUL) {
+            $this->markPaid($Order);
+        }
+
+        return false;
+    }
+
+    /**
+     * Links a PENDING subscription order template to its UnivaPay subscription.
+     * The order template holds no stock or points; child orders created from the webhook do.
      *
      * @return bool true when this call linked the order
      */
@@ -174,12 +181,9 @@ class OrderPaymentFinalizer
         return $linked;
     }
 
-    /**
-     * Recurring amount the widget subscribes to; discounts apply to the first charge only.
-     */
     public static function subscriptionAmount(Order $Order): int
     {
-        return (int) $Order->getPaymentTotal() - (int) $Order->getDiscount();
+        return (int) $Order->getPaymentTotal() - (int) $Order->getTaxableDiscount();
     }
 
     private function matchesSubscription(Order $Order, Subscription $subscription): bool
@@ -237,9 +241,6 @@ class OrderPaymentFinalizer
         return true;
     }
 
-    /**
-     * Session-free CartService::clear(); the webhook has no customer session.
-     */
     private function deleteCart(EntityManagerInterface $em, Order $Order): void
     {
         foreach ($em->getRepository(Cart::class)->findBy(['pre_order_id' => $Order->getPreOrderId()]) as $Cart) {
