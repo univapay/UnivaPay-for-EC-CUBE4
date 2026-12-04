@@ -1,18 +1,23 @@
 <?php
 
-namespace Plugin\UnivaPay\Tests\Controller\Api;
+namespace Plugin\UnivaPay\Tests\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Eccube\Entity\Order;
+use Eccube\Entity\Payment;
 use Eccube\Repository\OrderRepository;
 use Eccube\Service\MailService;
 use Eccube\Tests\EccubeTestCase;
-use Plugin\UnivaPay\Controller\Api\WebhookController;
+use Plugin\UnivaPay\Controller\WebhookController;
 use Plugin\UnivaPay\Entity\Config;
 use Plugin\UnivaPay\Repository\ConfigRepository;
+use Plugin\UnivaPay\Service\Method\CreditCard;
+use Plugin\UnivaPay\Service\OrderPaymentFinalizer;
 use Plugin\UnivaPay\Service\SubscriptionOrderCreator;
 use Plugin\UnivaPay\Util\SDK;
 use Symfony\Component\HttpFoundation\Request;
+use UnivaPay\Models\GenericMetadata;
+use UnivaPay\Models\Subscription;
 
 class SubscriptionWebhookIdempotencyTest extends EccubeTestCase
 {
@@ -22,9 +27,12 @@ class SubscriptionWebhookIdempotencyTest extends EccubeTestCase
 
         $orders = $this->createMock(OrderRepository::class);
 
-        $orders->expects($this->once())
+        $orders->expects($this->exactly(2))
             ->method('findOneBy')
-            ->with(['univa_pay_charge_id' => 'subscriptionAssociatedChargeId'])
+            ->withConsecutive(
+                [['univa_pay_parent_subscription_id' => 'subscriptionId']],
+                [['univa_pay_charge_id' => 'subscriptionAssociatedChargeId']]
+            )
             ->willReturn($existing);
 
         $mail = $this->createMock(MailService::class);
@@ -68,6 +76,46 @@ class SubscriptionWebhookIdempotencyTest extends EccubeTestCase
         );
     }
 
+    public function testFirstPaymentLinksParentWhoseBrowserNeverCameBack()
+    {
+        $Payment = new Payment();
+        $Payment->setMethodClass(CreditCard::class);
+        $parent = new Order();
+        $parent->setPayment($Payment);
+
+        $metadata = new GenericMetadata();
+        $metadata->addAdditionalProperty('subscriptionOrderNo', '42');
+        $subscription = new Subscription();
+        $subscription->setMetadata($metadata);
+
+        $orders = $this->createMock(OrderRepository::class);
+        $orders->method('findOneBy')->willReturnCallback(
+            fn (array $criteria) => ($criteria['order_no'] ?? null) === '42' ? $parent : null
+        );
+
+        $sdk = $this->createMock(SDK::class);
+        $sdk->method('getLatestChargeBySubscriptionId')->willReturn(new class {
+            public function getId()
+            {
+                return 'chargeId';
+            }
+
+            public function getSubscriptionId()
+            {
+                return 'subscriptionId';
+            }
+        });
+        $sdk->expects($this->once())->method('getSubscription')->with('subscriptionId')->willReturn($subscription);
+
+        $finalizer = $this->createMock(OrderPaymentFinalizer::class);
+        $finalizer->expects($this->once())->method('finalizeSubscription')->with($parent, $subscription);
+
+        $controller = $this->controller($orders, $this->createMock(MailService::class), null, null, $finalizer);
+        $controller->method('createSdk')->willReturn($sdk);
+
+        $this->assertSame(200, $controller->hook($this->request('subscription_payment'))->getStatusCode());
+    }
+
     public function testUnrelatedEventNeverLooksUpOrCreatesAnOrder()
     {
         $orders = $this->createMock(OrderRepository::class);
@@ -86,7 +134,7 @@ class SubscriptionWebhookIdempotencyTest extends EccubeTestCase
             ->method('createSdk');
 
         $response = $controller->hook(
-            $this->request('charge_updated')
+            $this->request('refund_finished')
         );
 
         $this->assertSame(200, $response->getStatusCode());
@@ -102,6 +150,7 @@ class SubscriptionWebhookIdempotencyTest extends EccubeTestCase
         MailService $mail,
         ?SubscriptionOrderCreator $creator = null,
         ?EntityManagerInterface $em = null,
+        ?OrderPaymentFinalizer $finalizer = null,
     ): WebhookController {
         $config = new Config();
         $config->setWebhookAuth(null);
@@ -123,6 +172,7 @@ class SubscriptionWebhookIdempotencyTest extends EccubeTestCase
                 $creator ?? $this->createMock(
                     SubscriptionOrderCreator::class
                 ),
+                $finalizer ?? $this->createMock(OrderPaymentFinalizer::class),
             ])
             ->setMethods(['createSdk'])
             ->getMock();

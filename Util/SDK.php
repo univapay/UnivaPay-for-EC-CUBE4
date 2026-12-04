@@ -96,12 +96,13 @@ class SDK
         ]);
     }
 
-    public function getCharge(string $chargeId)
+    public function getCharge(string $chargeId, bool $polling = false)
     {
-        return $this->execute('get charge', $chargeId, function () use ($chargeId) {
+        return $this->execute('get charge', $chargeId, function () use ($chargeId, $polling) {
             return $this->client->getChargesApi()->getCharge(
                 $this->client->getCurrentStoreId(),
-                $chargeId
+                $chargeId,
+                $polling ?: null
             );
         });
     }
@@ -221,10 +222,10 @@ class SDK
         });
     }
 
-    public function getSubscription(string $subscriptionId)
+    public function getSubscription(string $subscriptionId, bool $polling = false)
     {
-        return $this->execute('get subscription', $subscriptionId, function () use ($subscriptionId) {
-            return $this->client->getSubscriptionsApi()->getSubscription($this->client->getCurrentStoreId(), $subscriptionId);
+        return $this->execute('get subscription', $subscriptionId, function () use ($subscriptionId, $polling) {
+            return $this->client->getSubscriptionsApi()->getSubscription($this->client->getCurrentStoreId(), $subscriptionId, $polling ?: null);
         });
     }
 

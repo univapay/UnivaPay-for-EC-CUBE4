@@ -1,47 +1,85 @@
 {% set config = repository('Plugin\\UnivaPay\\Entity\\Config').findOneById(1) %}
-{{ form_widget(form.univa_pay_charge_id) }}
 
 <script src="{{ config.getWidgetUrl() }}/client/checkout.js"></script>
 <script>
-    form = document.querySelector("#shopping-form");
-    chargeId = document.querySelector("#shopping_order_univa_pay_charge_id");
-    form.appendChild(chargeId);
-    isSuccess = false;
-    checkout = UnivapayCheckout.create({
-        appId: "{{ config.getAppId() }}",
-        checkout: "payment",
-        amount: {{ Order.payment_total }},
-        currency: "{{ Order.currency_code }}",
-        email: "{{ Order.email }}",
-        phoneNumber: "{{ Order.getPhoneNumber() }}",
-        metadata: {
-            orderNo: "{{ Order.order_no }}",
-            items: [
-                {% for item in Order.getOrderItems() %}
-                `productName: {{ item.product_name }}, price: {{ item.total_price }}, quantity: {{ item.quantity }}`{% if not loop.last %},{% endif %}
-                {% endfor %}
-            ]
-        },
-        tokenType: "one_time",
-        capture: '{{ config.getCapture() }}' === '1',
-        onSuccess: (result) => {
-            isSuccess = true;
-            chargeId.value = result.response.id;
-            form.submit();
-        },
-        onError: (e) => {
-            alert(e.error.error.message);
-            window.location.href = "{{ url('shopping') }}";
-        },
-        closed: () => {
-            if(isSuccess === false) {
-                alert(`{{ 'univa_pay.shopping.checkout.close'|trans }}`);
-                window.location.href = "{{ url('shopping') }}";
+    (function () {
+        const form = document.querySelector("#shopping-form");
+        const csrfToken = document.querySelector('meta[name="eccube-csrf-token"]').content;
+        let isSuccess = false;
+        let isLeaving = false;
+
+        const post = (url) => fetch(url, {
+            method: "POST",
+            headers: {"ECCUBE-CSRF-TOKEN": csrfToken, "X-Requested-With": "XMLHttpRequest"},
+            credentials: "same-origin",
+        });
+
+        const backToShopping = () => post("{{ url('univa_pay_payment_unfreeze') }}")
+            .finally(() => { window.location.href = "{{ url('shopping') }}"; });
+
+        const complete = (chargeId) => {
+            const f = document.createElement("form");
+            f.method = "POST";
+            f.action = "{{ url('univa_pay_payment_complete') }}";
+            for (const [name, value] of [["charge_id", chargeId], ["{{ constant('Eccube\\Common\\Constant::TOKEN_NAME') }}", csrfToken]]) {
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = name;
+                input.value = value;
+                f.appendChild(input);
             }
-        }
-    });
-    form.addEventListener("submit", () => {
-        event.preventDefault();
-        checkout.open();
-    });
+            document.body.appendChild(f);
+            f.submit();
+        };
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const res = await post("{{ url('univa_pay_payment_start') }}").catch(() => null);
+            const order = res ? await res.json().catch(() => null) : null;
+            if (!res || !res.ok || !order) {
+                // Validation failures come back as a redirect; the target page shows EC-CUBE's own messages
+                if (!(order && order.redirect)) {
+                    alert((order && order.error) || `{{ 'univa_pay.shopping.checkout.start_error'|trans }}`);
+                }
+                window.location.href = (order && order.redirect) || "{{ url('shopping') }}";
+                return;
+            }
+
+            UnivapayCheckout.create({
+                appId: "{{ config.getAppId() }}",
+                checkout: "payment",
+                amount: order.amount,
+                currency: order.currency,
+                email: "{{ Order.email }}",
+                phoneNumber: "{{ Order.getPhoneNumber() }}",
+                metadata: {
+                    orderNo: order.orderNo,
+                    items: [
+                        {% for item in Order.getOrderItems() %}
+                        `productName: {{ item.product_name }}, price: {{ item.total_price }}, quantity: {{ item.quantity }}`{% if not loop.last %},{% endif %}
+                        {% endfor %}
+                    ]
+                },
+                tokenType: "one_time",
+                capture: '{{ config.getCapture() }}' === '1',
+                onSuccess: (result) => {
+                    isSuccess = true;
+                    complete(result.response.id);
+                },
+                onError: (e) => {
+                    isLeaving = true;
+                    alert(e.error.error.message);
+                    backToShopping();
+                },
+                closed: () => {
+                    if (isSuccess === false && isLeaving === false) {
+                        isLeaving = true;
+                        alert(`{{ 'univa_pay.shopping.checkout.close'|trans }}`);
+                        backToShopping();
+                    }
+                }
+            }).open();
+        });
+    })();
 </script>
