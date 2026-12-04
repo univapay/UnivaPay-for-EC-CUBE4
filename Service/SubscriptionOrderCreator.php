@@ -2,12 +2,10 @@
 
 namespace Plugin\UnivaPay\Service;
 
-use Doctrine\Common\Collections\Criteria;
 use Doctrine\ORM\EntityManagerInterface;
 use Eccube\Entity\Master\OrderStatus;
 use Eccube\Entity\Order;
 use Eccube\Repository\Master\OrderStatusRepository;
-use Eccube\Repository\OrderRepository;
 use Eccube\Service\OrderHelper;
 use Eccube\Service\PurchaseFlow\Processor\AddPointProcessor;
 use Eccube\Service\PurchaseFlow\Processor\OrderNoProcessor;
@@ -24,7 +22,6 @@ class SubscriptionOrderCreator
     private $orderHelper;
     private $orderNoProcessor;
     private $addPointProcessor;
-    private $orderRepository;
 
     public function __construct(
         EntityManagerInterface $entityManager,
@@ -33,7 +30,6 @@ class SubscriptionOrderCreator
         OrderHelper $orderHelper,
         OrderNoProcessor $orderNoProcessor,
         AddPointProcessor $addPointProcessor,
-        OrderRepository $orderRepository,
     ) {
         $this->entityManager = $entityManager;
         $this->orderStatusRepository = $orderStatusRepository;
@@ -41,7 +37,6 @@ class SubscriptionOrderCreator
         $this->orderHelper = $orderHelper;
         $this->orderNoProcessor = $orderNoProcessor;
         $this->addPointProcessor = $addPointProcessor;
-        $this->orderRepository = $orderRepository;
     }
 
     public function create(
@@ -62,20 +57,21 @@ class SubscriptionOrderCreator
             throw new \InvalidArgumentException('Invalid subscription charge');
         }
 
-        // Points and discounts used at checkout apply to the first charge only.
-        $isFirstCharge = $this->isFirstCharge($parent);
-        $newOrder = OrderCopier::copy($parent, $isFirstCharge);
+        // initial_amount (= template payment_total) is the discounted checkout price; later cycles are charged without discounts/points
+        $keepCheckoutDiscounts = $amount === (int) $parent->getPaymentTotal();
+        $newOrder = OrderCopier::copy($parent, $keepCheckoutDiscounts);
 
-        // Associate the recurring charge with the new order.
+        // Associate the recurring charge with the new order
         $newOrder->setUnivapayChargeId($charge->getId());
 
-        if (!$isFirstCharge) {
-            // Retain the plugin's existing accounting calculation.
+        if (!$keepCheckoutDiscounts) {
+            // Discount only works on 1st charge
             $newOrder->setSubtotal(
                 $parent->getSubtotal()
                 - $parent->getTotal()
                 + $amount
-                - $parent->getDiscount()
+                + $parent->getTaxableDiscount()
+                + $parent->getTaxFreeDiscount()
             );
         }
 
@@ -112,17 +108,14 @@ class SubscriptionOrderCreator
             $newOrder->setOrderDate(new \DateTime());
         }
 
-        // Save the new order.
         $this->entityManager->persist($newOrder);
         $this->entityManager->flush();
 
-        // Generate the order number.
         $this->orderNoProcessor->process(
             $newOrder,
             $context
         );
 
-        // Set order status according to webhook event.
         $statusId = $event === 'subscription_payment'
             ? OrderStatus::PAID
             : OrderStatus::CANCEL;
@@ -138,15 +131,5 @@ class SubscriptionOrderCreator
         $this->entityManager->flush();
 
         return $newOrder;
-    }
-
-    private function isFirstCharge(Order $parent): bool
-    {
-        $criteria = Criteria::create()
-            ->where(Criteria::expr()->eq('univa_pay_parent_subscription_id', $parent->getUnivapayParentSubscriptionId()))
-            ->andWhere(Criteria::expr()->neq('univa_pay_charge_id', null))
-            ->andWhere(Criteria::expr()->neq('OrderStatus', $this->entityManager->getReference(OrderStatus::class, OrderStatus::CANCEL)));
-
-        return $this->orderRepository->matching($criteria)->isEmpty();
     }
 }

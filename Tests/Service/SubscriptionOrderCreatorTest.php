@@ -2,12 +2,13 @@
 
 namespace Plugin\UnivaPay\Tests\Service;
 
-use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
+use Eccube\Entity\Master\OrderItemType;
 use Eccube\Entity\Master\OrderStatus;
+use Eccube\Entity\Master\TaxType;
 use Eccube\Entity\Order;
+use Eccube\Entity\OrderItem;
 use Eccube\Repository\Master\OrderStatusRepository;
-use Eccube\Repository\OrderRepository;
 use Eccube\Service\OrderHelper;
 use Eccube\Service\PurchaseFlow\Processor\AddPointProcessor;
 use Eccube\Service\PurchaseFlow\Processor\OrderNoProcessor;
@@ -25,7 +26,6 @@ class SubscriptionOrderCreatorTest extends TestCase
     private $helper;
     private $orderNo;
     private $points;
-    private $orders;
 
     protected function setUp(): void
     {
@@ -37,8 +37,6 @@ class SubscriptionOrderCreatorTest extends TestCase
         $this->helper = $this->createMock(OrderHelper::class);
         $this->orderNo = $this->createMock(OrderNoProcessor::class);
         $this->points = $this->createMock(AddPointProcessor::class);
-        $this->orders = $this->createMock(OrderRepository::class);
-        $this->orders->method('matching')->willReturn(new ArrayCollection([new Order()]));
     }
 
     public static function paymentEvents(): array
@@ -172,8 +170,6 @@ class SubscriptionOrderCreatorTest extends TestCase
 
     public function testFirstChargeKeepsParentDiscountAndPoints(): void
     {
-        $this->orders = $this->createMock(OrderRepository::class);
-        $this->orders->method('matching')->willReturn(new ArrayCollection());
         $this->statuses->method('find')->willReturn($this->createMock(OrderStatus::class));
 
         $parent = $this->parentOrder();
@@ -208,6 +204,28 @@ class SubscriptionOrderCreatorTest extends TestCase
 
         $this->assertEquals(0, $child->getDiscount());
         $this->assertEquals(0, $child->getUsePoint());
+    }
+
+    public function testRecurringSubtotalExcludesFirstChargePoints(): void
+    {
+        $this->statuses->method('find')->willReturn($this->createMock(OrderStatus::class));
+
+        // 1100 products - 100 discount - 100 points = 900 paid at checkout
+        $parent = $this->parentOrder();
+        $parent->setTotal(900);
+        $parent->setPaymentTotal(900);
+        $parent->setUsePoint(100);
+        $parent->addOrderItem($this->item(OrderItemType::POINT, TaxType::NON_TAXABLE, -100));
+
+        $child = $this->creator()->create(
+            $parent,
+            $this->charge('secondChargeId'),
+            1100,
+            'subscription_payment'
+        );
+
+        $this->assertEquals(1100, $child->getSubtotal());
+        $this->assertEquals(1100, $child->getTotal());
     }
 
     public function testRejectsUnsupportedEventWithoutSideEffects(): void
@@ -360,9 +378,28 @@ class SubscriptionOrderCreatorTest extends TestCase
 
         $parent->setSubtotal(1100);
         $parent->setTotal(1000);
+        $parent->setPaymentTotal(1000);
         $parent->setDiscount(100);
+        $parent->addOrderItem($this->item(OrderItemType::DISCOUNT, TaxType::TAXATION, -100));
 
         return $parent;
+    }
+
+    private function item(int $typeId, int $taxTypeId, int $price): OrderItem
+    {
+        $type = new OrderItemType();
+        $type->setId($typeId);
+        $taxType = new TaxType();
+        $taxType->setId($taxTypeId);
+
+        $Item = new OrderItem();
+        $Item->setOrderItemType($type);
+        $Item->setTaxType($taxType);
+        $Item->setPrice($price);
+        $Item->setTax(0);
+        $Item->setQuantity(1);
+
+        return $Item;
     }
 
     private function charge(string $id): Charge
@@ -381,8 +418,7 @@ class SubscriptionOrderCreatorTest extends TestCase
             $this->flow,
             $this->helper,
             $this->orderNo,
-            $this->points,
-            $this->orders
+            $this->points
         );
     }
 }

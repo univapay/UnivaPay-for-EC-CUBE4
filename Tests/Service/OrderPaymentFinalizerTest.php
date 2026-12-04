@@ -2,8 +2,11 @@
 
 namespace Plugin\UnivaPay\Tests\Service;
 
+use Eccube\Entity\Master\OrderItemType;
 use Eccube\Entity\Master\OrderStatus;
+use Eccube\Entity\Master\TaxType;
 use Eccube\Entity\Order;
+use Eccube\Entity\OrderItem;
 use Eccube\Exception\ShoppingException;
 use Eccube\Service\PurchaseFlow\PurchaseContext;
 use Eccube\Tests\EccubeTestCase;
@@ -177,6 +180,29 @@ class OrderPaymentFinalizerTest extends EccubeTestCase
         $subscription->setMetadata(self::metadata($Order->getOrderNo(), 'subscriptionOrderNo'));
 
         return $subscription;
+    }
+
+    public function testSubscriptionAmountAddsBackFirstChargeDiscountsAndPoints()
+    {
+        $Order = new Order();
+        $Order->setPaymentTotal(1000);
+        $Order->addOrderItem($this->item(OrderItemType::DISCOUNT, TaxType::TAXATION, -300));
+        $Order->addOrderItem($this->item(OrderItemType::DISCOUNT, TaxType::NON_TAXABLE, -100));
+        $Order->addOrderItem($this->item(OrderItemType::POINT, TaxType::NON_TAXABLE, -200));
+
+        $this->assertSame(1600, OrderPaymentFinalizer::subscriptionAmount($Order));
+    }
+
+    private function item(int $typeId, int $taxTypeId, int $price): OrderItem
+    {
+        $Item = new OrderItem();
+        $Item->setOrderItemType($this->entityManager->find(OrderItemType::class, $typeId));
+        $Item->setTaxType($this->entityManager->find(TaxType::class, $taxTypeId));
+        $Item->setPrice($price);
+        $Item->setTax(0);
+        $Item->setQuantity(1);
+
+        return $Item;
     }
 
     private function createFrozenOrder(): Order

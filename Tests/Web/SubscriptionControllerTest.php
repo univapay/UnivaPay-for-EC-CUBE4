@@ -27,7 +27,7 @@ class SubscriptionControllerTest extends EccubeTestCase
         return $Order;
     }
 
-    private function renew(Order $Parent, bool $paid): Order
+    private function renew(Order $Parent, bool $paid, ?int $amount = null): Order
     {
         $creator = static::getContainer()->get(SubscriptionOrderCreator::class);
 
@@ -36,7 +36,7 @@ class SubscriptionControllerTest extends EccubeTestCase
 
         $event = $paid ? 'subscription_payment' : 'subscription_failure';
 
-        return $creator->create($Parent, $charge, (int) $Parent->getPaymentTotal(), $event);
+        return $creator->create($Parent, $charge, $amount ?? (int) $Parent->getPaymentTotal(), $event);
     }
 
     public function testPaymentWithoutStockCreatesPaidOrderAndNegativeStock()
@@ -84,7 +84,8 @@ class SubscriptionControllerTest extends EccubeTestCase
         $this->assertEquals(100, $First->getUsePoint());
         $this->assertEquals(400, $Customer->getPoint());
 
-        $Second = $this->renew($Parent, true);
+        // Later cycles are charged the recurring amount, without the 100 points
+        $Second = $this->renew($Parent, true, (int) $Parent->getPaymentTotal() + 100);
         $this->assertEquals(0, $Second->getUsePoint());
         $this->assertEquals(0, $Second->getDiscount());
         $this->assertEquals(400, $Customer->getPoint());
