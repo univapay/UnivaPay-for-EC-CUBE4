@@ -70,12 +70,13 @@ class SubscriptionOrderCreator
         $newOrder->setUnivapayChargeId($charge->getId());
 
         if (!$isFirstCharge) {
-            // Retain the plugin's existing accounting calculation.
+            // Discount only works on 1st charge
             $newOrder->setSubtotal(
                 $parent->getSubtotal()
                 - $parent->getTotal()
                 + $amount
-                - $parent->getDiscount()
+                + $parent->getTaxableDiscount()
+                + $parent->getTaxFreeDiscount()
             );
         }
 
@@ -112,17 +113,14 @@ class SubscriptionOrderCreator
             $newOrder->setOrderDate(new \DateTime());
         }
 
-        // Save the new order.
         $this->entityManager->persist($newOrder);
         $this->entityManager->flush();
 
-        // Generate the order number.
         $this->orderNoProcessor->process(
             $newOrder,
             $context
         );
 
-        // Set order status according to webhook event.
         $statusId = $event === 'subscription_payment'
             ? OrderStatus::PAID
             : OrderStatus::CANCEL;
