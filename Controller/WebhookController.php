@@ -61,17 +61,17 @@ class WebhookController extends AbstractController
         }
 
         try {
+            $sdk = $this->createSdk($config);
             switch ($data->event) {
                 case 'charge_finished':
                 case 'charge_updated': // auth-only shops: AUTHORIZED charge moves the order from PENDING to NEW
-                    return $this->chargeHandler->handle($data, $this->createSdk($config));
+                    return $this->chargeHandler->handle($data, $sdk);
                 case 'subscription_payment':
                 case 'subscription_failure':
+                    return $this->subscriptionHandler->handleCharge($data, $sdk);
                 case 'subscription_completed': // the final cycle charge sends only this event
-                    return $this->subscriptionHandler->handleCharge($data, $this->createSdk($config));
                 case 'subscription_suspended':
                 case 'subscription_canceled':
-                    $sdk = $this->createSdk($config);
                     $response = $this->subscriptionHandler->handleCharge($data, $sdk);
                     $this->subscriptionHandler->stop($data, $sdk);
 

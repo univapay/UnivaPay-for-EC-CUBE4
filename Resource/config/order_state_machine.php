@@ -9,6 +9,8 @@ $container->loadFromExtension('framework', [
                 (string) UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_ACTIVE,
                 (string) UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_SUSPEND,
                 (string) UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_CANCEL,
+                // Valid place so the workflow accepts it; no transition, only the subscription_completed webhook sets it
+                (string) UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_COMPLETE,
             ],
             'transitions' => [
                 'subscription_suspend' => [

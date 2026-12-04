@@ -40,10 +40,9 @@ class WebhookControllerTest extends EccubeTestCase
         $charges->expects($this->never())->method('handle');
         $subscriptions = $this->createMock(SubscriptionWebhookHandler::class);
         $subscriptions->expects($this->never())->method('handleCharge');
+        $subscriptions->expects($this->never())->method('stop');
 
         $controller = $this->controller($charges, $subscriptions);
-        $controller->expects($this->never())->method('createSdk');
-
         $response = $controller->hook($this->request($event));
 
         $this->assertSame(200, $response->getStatusCode());

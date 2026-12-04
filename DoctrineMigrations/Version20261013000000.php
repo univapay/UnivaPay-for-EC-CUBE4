@@ -25,6 +25,12 @@ final class Version20261013000000 extends AbstractMigration
         if (!$order->hasColumn('univa_pay_parent_subscription_id')) {
             $order->addColumn('univa_pay_parent_subscription_id', 'string', ['length' => 64, 'notnull' => false]);
         }
+        if (!$order->hasColumn('univa_pay_subscription_period')) {
+            $order->addColumn('univa_pay_subscription_period', 'integer', ['notnull' => false]);
+        }
+        if (!$order->hasColumn('univa_pay_next_charge_date')) {
+            $order->addColumn('univa_pay_next_charge_date', 'date', ['notnull' => false]);
+        }
     }
 
     public function down(Schema $schema): void
@@ -32,6 +38,10 @@ final class Version20261013000000 extends AbstractMigration
         $config = $schema->getTable('plg_univa_pay_config');
         $config->dropColumn('webhook_auth');
         $config->dropColumn('customer_url');
-        $schema->getTable('dtb_order')->dropColumn('univa_pay_parent_subscription_id');
+
+        $order = $schema->getTable('dtb_order');
+        $order->dropColumn('univa_pay_parent_subscription_id');
+        $order->dropColumn('univa_pay_subscription_period');
+        $order->dropColumn('univa_pay_next_charge_date');
     }
 }

@@ -211,8 +211,8 @@ class SubscriptionWebhookHandler
     }
 
     /**
-     * Moves the subscription order template to SUSPEND/CANCEL when the subscription stopped outside the shop
-     * (UnivaPay console, retries exhausted). SubscriptionEventListener skips the API call because the status already matches.
+     * Moves the subscription order template to SUSPEND/CANCEL/COMPLETE when the subscription stopped outside the shop
+     * (UnivaPay console, retries exhausted, last cycle). SubscriptionEventListener skips the API call because the status already matches.
      */
     public function stop($data, SDK $sdk): void
     {
@@ -234,9 +234,21 @@ class SubscriptionWebhookHandler
         $statusId = [
             SubscriptionStatus::SUSPENDED => UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_SUSPEND,
             SubscriptionStatus::CANCELED => UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_CANCEL,
+            SubscriptionStatus::COMPLETED => UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_COMPLETE,
         ][$sdk->getSubscription($data->data->id)->getStatus()] ?? null;
 
         $status = $statusId ? $this->orderStatusRepository->find($statusId) : null;
+
+        if (
+            $status
+            && $statusId === UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_COMPLETE
+            && in_array((int) $parent->getOrderStatus()->getId(), [UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_ACTIVE, UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_SUSPEND], true)
+        ) {
+            $parent->setOrderStatus($status);
+            $this->entityManager->flush();
+
+            return;
+        }
 
         if ($status && $this->orderStateMachine->can($parent, $status)) {
             $this->orderStateMachine->apply($parent, $status);
