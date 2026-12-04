@@ -73,6 +73,7 @@ class PluginManager extends AbstractPluginManager
             UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_ACTIVE => Constants::MASTER_DATA_UNIVAPAY_SUBSCRIPTION_NAME,
             UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_CANCEL => Constants::MASTER_DATA_UNIVAPAY_CANCEL_NAME,
             UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_SUSPEND => Constants::MASTER_DATA_UNIVAPAY_SUSPEND_NAME,
+            UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_COMPLETE => Constants::MASTER_DATA_UNIVAPAY_COMPLETE_NAME,
         ];
 
         $this->createMasterData($container, $data, OrderStatus::class);
@@ -84,6 +85,7 @@ class PluginManager extends AbstractPluginManager
             UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_ACTIVE => '#A3A3A3',
             UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_CANCEL => '#A3A3A3',
             UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_SUSPEND => '#A3A3A3',
+            UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_COMPLETE => '#A3A3A3',
         ];
 
         $this->createMasterData($container, $data, OrderStatusColor::class);
@@ -95,6 +97,7 @@ class PluginManager extends AbstractPluginManager
             UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_ACTIVE => Constants::MASTER_DATA_UNIVAPAY_SUBSCRIPTION_NAME,
             UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_CANCEL => Constants::MASTER_DATA_UNIVAPAY_CANCEL_NAME,
             UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_SUSPEND => Constants::MASTER_DATA_UNIVAPAY_SUSPEND_NAME,
+            UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_COMPLETE => Constants::MASTER_DATA_UNIVAPAY_COMPLETE_NAME,
         ];
 
         $this->createMasterData($container, $data, CustomerOrderStatus::class);

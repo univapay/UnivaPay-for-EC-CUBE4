@@ -81,6 +81,35 @@ class SubscriptionWebhookHandlerTest extends EccubeTestCase
         $this->assertSame(200, $response->getStatusCode());
     }
 
+    public function testCompletedSubscriptionMarksTemplateCompleteWithoutStateMachine()
+    {
+        $active = new OrderStatus();
+        $active->setId(UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_ACTIVE);
+        $parent = new Order();
+        $parent->setOrderStatus($active);
+
+        $orders = $this->createMock(OrderRepository::class);
+        $orders->method('findOneBy')->willReturn($parent);
+
+        $subscription = new Subscription();
+        $subscription->setStatus(SubscriptionStatus::COMPLETED);
+        $sdk = $this->createMock(SDK::class);
+        $sdk->method('getSubscription')->willReturn($subscription);
+
+        $complete = new OrderStatus();
+        $complete->setId(UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_COMPLETE);
+        $statuses = $this->createMock(OrderStatusRepository::class);
+        $statuses->method('find')->with(UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_COMPLETE)->willReturn($complete);
+
+        $stateMachine = $this->createMock(OrderStateMachine::class);
+        $stateMachine->expects($this->never())->method('apply');
+
+        $this->handler($orders, null, null, null, null, $stateMachine, $statuses)
+            ->stop($this->payload('subscription_completed'), $sdk);
+
+        $this->assertSame($complete, $parent->getOrderStatus());
+    }
+
     public function testCanceledSubscriptionStopsOrderTemplateWithoutDuplicatingChildOrder()
     {
         $parent = new Order();

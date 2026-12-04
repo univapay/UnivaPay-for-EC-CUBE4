@@ -67,8 +67,8 @@ class WebhookController extends AbstractController
                     return $this->chargeHandler->handle($data, $this->createSdk($config));
                 case 'subscription_payment':
                 case 'subscription_failure':
-                case 'subscription_completed': // the final cycle charge sends only this event
                     return $this->subscriptionHandler->handleCharge($data, $this->createSdk($config));
+                case 'subscription_completed': // the final cycle charge sends only this event
                 case 'subscription_suspended':
                 case 'subscription_canceled':
                     $sdk = $this->createSdk($config);
