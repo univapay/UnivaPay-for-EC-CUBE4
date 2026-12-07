@@ -201,6 +201,7 @@ class SDK
                     ->metadata(
                         GenericMetadataBuilder::init()
                             ->additionalProperty('orderNo', $order->getId())
+                            ->additionalProperty('items', SubscriptionMetadata::items($order))
                             ->build()
                     )
                     ->build()
