@@ -2,6 +2,7 @@
 
 namespace Plugin\UnivaPay\Tests\Service;
 
+use Eccube\Entity\BaseInfo;
 use Eccube\Entity\Master\OrderItemType;
 use Eccube\Entity\Master\OrderStatus;
 use Eccube\Entity\Master\TaxType;
@@ -51,6 +52,17 @@ class OrderPaymentFinalizerTest extends EccubeTestCase
         $this->assertSame('ch-1', $Order->getUnivapayChargeId());
         $this->assertNotNull($Order->getOrderDate());
         $this->assertSame($stock - $this->firstQuantity($Order), $this->firstStock($Order));
+    }
+
+    public function testOrderMailIsRecordedInMailHistory()
+    {
+        static::getContainer()->get('twig')->addGlobal('BaseInfo', $this->entityManager->find(BaseInfo::class, 1));
+        $Order = $this->createFrozenOrder();
+
+        $this->finalizer->finalize($Order, $this->chargeFor($Order, ChargeStatus::SUCCESSFUL));
+
+        $count = $this->entityManager->getConnection()->fetchOne('SELECT COUNT(*) FROM dtb_mail_history WHERE order_id = ?', [$Order->getId()]);
+        $this->assertSame(1, (int) $count);
     }
 
     public function testSecondCallIsNoOp()

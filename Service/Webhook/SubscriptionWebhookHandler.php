@@ -6,7 +6,6 @@ use Doctrine\ORM\EntityManagerInterface;
 use Eccube\Entity\Order;
 use Eccube\Repository\Master\OrderStatusRepository;
 use Eccube\Repository\OrderRepository;
-use Eccube\Service\MailService;
 use Eccube\Service\OrderStateMachine;
 use Plugin\UnivaPay\Entity\Master\UnivaPayOrderStatus;
 use Plugin\UnivaPay\Service\OrderPaymentFinalizer;
@@ -25,7 +24,6 @@ class SubscriptionWebhookHandler
 {
     private $entityManager;
     private $orderRepository;
-    private $mailService;
     private $orderCreator;
     private $finalizer;
     private $orderStateMachine;
@@ -34,7 +32,6 @@ class SubscriptionWebhookHandler
     public function __construct(
         EntityManagerInterface $entityManager,
         OrderRepository $orderRepository,
-        MailService $mailService,
         SubscriptionOrderCreator $orderCreator,
         OrderPaymentFinalizer $finalizer,
         OrderStateMachine $orderStateMachine,
@@ -42,7 +39,6 @@ class SubscriptionWebhookHandler
     ) {
         $this->entityManager = $entityManager;
         $this->orderRepository = $orderRepository;
-        $this->mailService = $mailService;
         $this->orderCreator = $orderCreator;
         $this->finalizer = $finalizer;
         $this->orderStateMachine = $orderStateMachine;
@@ -189,17 +185,7 @@ class SubscriptionWebhookHandler
         }
 
         if ($event === 'subscription_payment') {
-            try {
-                $this->mailService->sendOrderMail($order);
-            } catch (\Throwable $e) {
-                UnivaPayLogger::get()->error(
-                    'Subscription order mail failed',
-                    [
-                        'order_id' => $order->getId(),
-                        'error' => $e->getMessage(),
-                    ]
-                );
-            }
+            $this->finalizer->sendOrderMail($order);
         }
 
         return new Response('Successfully accepted', 200);

@@ -8,7 +8,6 @@ use Eccube\Entity\Order;
 use Eccube\Entity\Payment;
 use Eccube\Repository\Master\OrderStatusRepository;
 use Eccube\Repository\OrderRepository;
-use Eccube\Service\MailService;
 use Eccube\Service\OrderStateMachine;
 use Eccube\Tests\EccubeTestCase;
 use Plugin\UnivaPay\Entity\Master\UnivaPayOrderStatus;
@@ -36,8 +35,8 @@ class SubscriptionWebhookHandlerTest extends EccubeTestCase
             )
             ->willReturn($existing);
 
-        $mail = $this->createMock(MailService::class);
-        $mail->expects($this->never())->method('sendOrderMail');
+        $finalizer = $this->createMock(OrderPaymentFinalizer::class);
+        $finalizer->expects($this->never())->method('sendOrderMail');
 
         $sdk = $this->createMock(SDK::class);
         $sdk->expects($this->once())
@@ -46,7 +45,7 @@ class SubscriptionWebhookHandlerTest extends EccubeTestCase
             ->willReturn($this->charge('subscriptionAssociatedChargeId'));
         $sdk->expects($this->never())->method('updateChargeMetaData');
 
-        $response = $this->handler($orders, $mail)->handleCharge($this->payload('subscription_payment'), $sdk);
+        $response = $this->handler($orders, null, null, $finalizer)->handleCharge($this->payload('subscription_payment'), $sdk);
 
         $this->assertSame('Order already created', $response->getContent());
     }
@@ -75,7 +74,7 @@ class SubscriptionWebhookHandlerTest extends EccubeTestCase
         $finalizer = $this->createMock(OrderPaymentFinalizer::class);
         $finalizer->expects($this->once())->method('finalizeSubscription')->with($parent, $subscription);
 
-        $response = $this->handler($orders, null, null, null, $finalizer)
+        $response = $this->handler($orders, null, null, $finalizer)
             ->handleCharge($this->payload('subscription_payment'), $sdk);
 
         $this->assertSame(200, $response->getStatusCode());
@@ -104,7 +103,7 @@ class SubscriptionWebhookHandlerTest extends EccubeTestCase
         $stateMachine = $this->createMock(OrderStateMachine::class);
         $stateMachine->expects($this->never())->method('apply');
 
-        $this->handler($orders, null, null, null, null, $stateMachine, $statuses)
+        $this->handler($orders, null, null, null, $stateMachine, $statuses)
             ->stop($this->payload('subscription_completed'), $sdk);
 
         $this->assertSame($complete, $parent->getOrderStatus());
@@ -135,7 +134,7 @@ class SubscriptionWebhookHandlerTest extends EccubeTestCase
         $stateMachine->method('can')->willReturn(true);
         $stateMachine->expects($this->once())->method('apply')->with($parent, $cancel);
 
-        $handler = $this->handler($orders, null, null, null, null, $stateMachine, $statuses);
+        $handler = $this->handler($orders, null, null, null, $stateMachine, $statuses);
         $payload = $this->payload('subscription_canceled');
 
         $this->assertSame('Order already created', $handler->handleCharge($payload, $sdk)->getContent());
@@ -144,7 +143,6 @@ class SubscriptionWebhookHandlerTest extends EccubeTestCase
 
     private function handler(
         OrderRepository $orders,
-        ?MailService $mail = null,
         ?SubscriptionOrderCreator $creator = null,
         ?EntityManagerInterface $em = null,
         ?OrderPaymentFinalizer $finalizer = null,
@@ -154,7 +152,6 @@ class SubscriptionWebhookHandlerTest extends EccubeTestCase
         return new SubscriptionWebhookHandler(
             $em ?? $this->createMock(EntityManagerInterface::class),
             $orders,
-            $mail ?? $this->createMock(MailService::class),
             $creator ?? $this->createMock(SubscriptionOrderCreator::class),
             $finalizer ?? $this->createMock(OrderPaymentFinalizer::class),
             $stateMachine ?? $this->createMock(OrderStateMachine::class),
