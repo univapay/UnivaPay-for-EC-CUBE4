@@ -63,9 +63,10 @@ class PluginManagerTest extends EccubeTestCase
                 UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_ACTIVE,
                 UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_CANCEL,
                 UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_SUSPEND,
+                UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_COMPLETE,
             ],
         ]);
-        $this->assertCount(3, $orderStatus);
+        $this->assertCount(4, $orderStatus);
 
         $orderStatusColorRepository = $this->client->getContainer()->get('doctrine')->getRepository(OrderStatusColor::class);
         $orderStatusColor = $orderStatusColorRepository->findBy([
@@ -73,9 +74,10 @@ class PluginManagerTest extends EccubeTestCase
                 UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_ACTIVE,
                 UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_CANCEL,
                 UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_SUSPEND,
+                UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_COMPLETE,
             ],
         ]);
-        $this->assertCount(3, $orderStatusColor);
+        $this->assertCount(4, $orderStatusColor);
 
         $customerOrderStatusColorRepository = $this->client->getContainer()->get('doctrine')->getRepository(CustomerOrderStatus::class);
         $customerOrderStatusColor = $customerOrderStatusColorRepository->findBy([
@@ -83,9 +85,10 @@ class PluginManagerTest extends EccubeTestCase
                 UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_ACTIVE,
                 UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_CANCEL,
                 UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_SUSPEND,
+                UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_COMPLETE,
             ],
         ]);
-        $this->assertCount(3, $customerOrderStatusColor);
+        $this->assertCount(4, $customerOrderStatusColor);
 
         $mailTemplateRepository = $this->client->getContainer()->get('doctrine')->getRepository(MailTemplate::class);
         $mailTemplate = $mailTemplateRepository->findBy([

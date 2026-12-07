@@ -183,7 +183,7 @@ class OrderPaymentFinalizer
 
     public static function subscriptionAmount(Order $Order): int
     {
-        return (int) $Order->getPaymentTotal() - (int) $Order->getTaxableDiscount();
+        return (int) $Order->getPaymentTotal() - (int) $Order->getTaxableDiscount() - (int) $Order->getTaxFreeDiscount();
     }
 
     private function matchesSubscription(Order $Order, Subscription $subscription): bool
