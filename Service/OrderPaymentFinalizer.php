@@ -248,10 +248,11 @@ class OrderPaymentFinalizer
         }
     }
 
-    private function sendOrderMail(Order $Order): void
+    public function sendOrderMail(Order $Order): void
     {
         try {
             $this->mailService->sendOrderMail($Order);
+            $this->entityManager->flush();
         } catch (\Throwable $e) {
             UnivaPayLogger::get()->error('Order mail failed', ['order_id' => $Order->getId(), 'error' => $e->getMessage()]);
         }

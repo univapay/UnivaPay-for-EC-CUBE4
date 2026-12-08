@@ -3,6 +3,7 @@
 namespace Plugin\UnivaPay\Tests\Util;
 
 use Eccube\Entity\Order;
+use Eccube\Entity\OrderItem;
 use PHPUnit\Framework\TestCase;
 use Plugin\UnivaPay\Entity\OrderTrait;
 use Plugin\UnivaPay\Entity\SubscriptionPeriod;
@@ -19,6 +20,17 @@ class SubscriptionMetadataTest extends TestCase
         return new class extends Order {
             use OrderTrait;
         };
+    }
+
+    public function testItemsListOnlyTheOrdersOwnLines(): void
+    {
+        $order = $this->newSubscriptionOrder();
+        $item = new OrderItem();
+        $item->setProductName('Coffee')->setPrice(1000)->setTax(100)->setQuantity(2);
+        $order->addOrderItem($item);
+
+        $this->assertSame(['productName: Coffee, price: '.$item->getTotalPrice().', quantity: 2'], SubscriptionMetadata::items($order));
+        $this->assertEquals(2200, $item->getTotalPrice());
     }
 
     public function testUpdatesPeriodAndDueDateFromSdk(): void

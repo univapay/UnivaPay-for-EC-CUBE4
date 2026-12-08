@@ -10,12 +10,6 @@ use Plugin\UnivaPay\Entity\SubscriptionPeriod;
 use UnivaPay\Models\Subscription;
 use UnivaPay\Models\SubscriptionStatus;
 
-// Does 3 things :
-//   1. Reads the billing cycle from the existing EC-CUBE order items
-//   2. Maps UnivaPay subscription details to the parent order
-//   3. Backfills existing parent orders during plugin update
-//     a. Yes, the backfill is intentionally repeatable
-//        because a parent whose billing cycle has already been populated is not fetched again
 class SubscriptionMetadata
 {
     private const PERIODS = [
@@ -48,6 +42,16 @@ class SubscriptionMetadata
         }
     }
 
+    public static function items(Order $order): array
+    {
+        $items = [];
+        foreach ($order->getOrderItems() as $item) {
+            $items[] = sprintf('productName: %s, price: %s, quantity: %s', $item->getProductName(), $item->getTotalPrice(), $item->getQuantity());
+        }
+
+        return $items;
+    }
+
     public static function update(
         Order $order,
         Subscription $subscription,
@@ -72,10 +76,6 @@ class SubscriptionMetadata
         $order->setUnivapayNextChargeDate($date);
     }
 
-    /**
-     * DBAL is used so the backfill can execute during plugin updates
-     * even when older OrderTrait metadata is still loaded.
-     */
     public static function backfill(
         EntityManagerInterface $em,
         Config $config,
