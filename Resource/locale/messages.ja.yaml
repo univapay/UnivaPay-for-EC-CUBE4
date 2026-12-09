@@ -26,6 +26,8 @@ univa_pay.admin.order.webhook.events.menu: ウェブフックイベント
 univa_pay.admin.order.webhook.events.sub_title: ウェブフック管理
 univa_pay.admin.order.webhook.events.title: ウェブフックエベント一覧
 univa_pay.admin.order_edit.amount: 金額
+univa_pay.admin.order_edit.amount_locked: 'UnivaPayの決済金額を変更できないため、合計金額は変更できません（入金待ち・決済済み・終了した定期課金）。'
+univa_pay.admin.order_edit.amount_over_authorized: '合計金額が与信金額（%amount%）を超えるため保存できません。'
 univa_pay.admin.order_edit.charge_id: 課金ID
 univa_pay.admin.order_edit.id: ID
 univa_pay.admin.order_edit.payment_action: 決済操作
@@ -34,6 +36,7 @@ univa_pay.admin.order_edit.payment_action_capture: キャプチャ
 univa_pay.admin.order_edit.payment_status: ステータス
 univa_pay.admin.order_edit.refund: 返金
 univa_pay.admin.order_edit.subscription_id: 定期課金ID
+univa_pay.admin.order_edit.sync_error: 'UnivaPayへの金額反映に失敗したため保存できません: %message%'
 univa_pay.admin.order_edit.title: 決済情報
 # flash messages
 univa_pay.admin.save.success: 登録しました。
