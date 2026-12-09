@@ -8,6 +8,11 @@ services:
             - '@.inner'
             - '@doctrine.orm.default_entity_manager'
 
+    Plugin\UnivaPay\Service\PurchaseFlow\Processor\UnivapayAmountSyncProcessor:
+        autowire: true
+        tags:
+            - { name: eccube.purchase.processor, flow_type: order }
+
     eccube.purchase.flow.univapay.subscription_order:
         class: Eccube\Service\PurchaseFlow\PurchaseFlow
         calls:

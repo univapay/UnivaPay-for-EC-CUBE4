@@ -10,10 +10,12 @@ use UnivaPay\Authentication\BearerAuthCredentialsBuilder;
 use UnivaPay\Logging\LoggingConfigurationBuilder;
 use UnivaPay\Logging\RequestLoggingConfigurationBuilder;
 use UnivaPay\Logging\ResponseLoggingConfigurationBuilder;
+use UnivaPay\Models\Builders\ChargeCaptureRequestBuilder;
 use UnivaPay\Models\Builders\ChargeUpdateRequestBuilder;
 use UnivaPay\Models\Builders\GenericMetadataBuilder;
+use UnivaPay\Models\Builders\SubscriptionUpdateNextPaymentBuilder;
+use UnivaPay\Models\Builders\SubscriptionUpdateRequestBuilder;
 use UnivaPay\Models\Charge;
-use UnivaPay\Models\ChargeCaptureRequest;
 use UnivaPay\Models\RefundCreateRequest;
 use UnivaPay\Models\RefundStatus;
 use UnivaPay\UnivapayClientSdkClient;
@@ -124,10 +126,11 @@ class SDK
                 $this->client->getCurrentStoreId(),
                 $charge->getId(),
                 $order->getId(),
-                new ChargeCaptureRequest(
-                    $charge->getChargedAmount(),
-                    $charge->getChargedCurrency()
-                )
+                // Order total, not the authorized amount: admin edits may lower it before capture.
+                ChargeCaptureRequestBuilder::init()
+                    ->amount((int) $order->getPaymentTotal())
+                    ->currency($charge->getChargedCurrency())
+                    ->build()
             );
         });
     }
@@ -227,6 +230,40 @@ class SDK
     {
         return $this->execute('get subscription', $subscriptionId, function () use ($subscriptionId, $polling) {
             return $this->client->getSubscriptionsApi()->getSubscription($this->client->getCurrentStoreId(), $subscriptionId, $polling ?: null);
+        });
+    }
+
+    public function updateSubscription(string $subscriptionId, ?int $amount, ?array $items)
+    {
+        $builder = SubscriptionUpdateRequestBuilder::init();
+        if ($amount !== null) {
+            $builder->amount($amount)->nextPayment(SubscriptionUpdateNextPaymentBuilder::init()->amount($amount)->build());
+        }
+        if ($items !== null) {
+            $builder->metadata(GenericMetadataBuilder::init()->additionalProperty('items', $items)->build());
+        }
+
+        return $this->execute('update subscription', $subscriptionId, function () use ($subscriptionId, $builder) {
+            return $this->client->getSubscriptionsApi()->updateSubscription(
+                $this->client->getCurrentStoreId(),
+                $subscriptionId,
+                null,
+                $builder->build()
+            );
+        });
+    }
+
+    public function updateChargeItems(string $chargeId, array $items)
+    {
+        return $this->execute('update charge items', $chargeId, function () use ($chargeId, $items) {
+            return $this->client->getChargesApi()->updateCharge(
+                $this->client->getCurrentStoreId(),
+                $chargeId,
+                null,
+                ChargeUpdateRequestBuilder::init()
+                    ->metadata(GenericMetadataBuilder::init()->additionalProperty('items', $items)->build())
+                    ->build()
+            );
         });
     }
 
