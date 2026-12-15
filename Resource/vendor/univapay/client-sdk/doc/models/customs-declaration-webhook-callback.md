@@ -14,8 +14,8 @@ Webhook envelope whose `data` payload is a CustomsDeclaration resource.
 | Name | Type | Tags | Description | Getter | Setter |
 |  --- | --- | --- | --- | --- | --- |
 | `event` | [`?string(CustomsDeclarationEvent)`](../../doc/models/customs-declaration-event.md) | Optional | Event type discriminator — always `customs_declaration_finished` for this callback. | getEvent(): ?string | setEvent(?string event): void |
-| `id` | `string` | Required | Unique ID of this webhook delivery. | getId(): string | setId(string id): void |
-| `createdOn` | `DateTime` | Required | Timestamp when the event was fired. | getCreatedOn(): \DateTime | setCreatedOn(\DateTime createdOn): void |
+| `id` | `?string` | Optional | Unique ID of this webhook delivery. | getId(): ?string | setId(?string id): void |
+| `createdOn` | `?DateTime` | Optional | Timestamp when the event was fired. | getCreatedOn(): ?\DateTime | setCreatedOn(?\DateTime createdOn): void |
 | `data` | [`?CustomsDeclarationWebhookData`](../../doc/models/customs-declaration-webhook-data.md) | Optional | Customs declaration payload delivered in `customs_declaration_finished` webhooks. Platform-level deliveries may include `platform_id` and `updated_on`. | getData(): ?CustomsDeclarationWebhookData | setData(?CustomsDeclarationWebhookData data): void |
 | `additionalProperties` | `array<string, array>` | Optional | - | findAdditionalProperty(string key): array | additionalProperty(string key, array value): void |
 
@@ -23,18 +23,17 @@ Webhook envelope whose `data` payload is a CustomsDeclaration resource.
 
 ```php
 use UnivaPay\Models\Builders\CustomsDeclarationWebhookCallbackBuilder;
-use UnivaPay\Utils\DateTimeHelper;
 use UnivaPay\Models\CustomsDeclarationEvent;
+use UnivaPay\Utils\DateTimeHelper;
 use UnivaPay\Models\Builders\CustomsDeclarationWebhookDataBuilder;
 use UnivaPay\Models\Builders\CustomsDeclarationWebhookDeclarationBuilder;
 use UnivaPay\Models\Builders\CustomsDeclarationWebhookResultBuilder;
 use UnivaPay\Models\CustomsDeclarationWebhookStatus;
 
-$customsDeclarationWebhookCallback = CustomsDeclarationWebhookCallbackBuilder::init(
-    '11ef0000-0000-4000-8000-000000000001',
-    DateTimeHelper::fromRfc3339DateTimeRequired('2026-04-09T07:35:50.000000Z')
-)
+$customsDeclarationWebhookCallback = CustomsDeclarationWebhookCallbackBuilder::init()
     ->event(CustomsDeclarationEvent::CUSTOMS_DECLARATION_FINISHED)
+    ->id('11ef0000-0000-4000-8000-000000000001')
+    ->createdOn(DateTimeHelper::fromRfc3339DateTime('2026-04-09T07:35:50.000000Z'))
     ->data(
         CustomsDeclarationWebhookDataBuilder::init()
             ->id('11ef0000-0000-4000-8000-000000000040')

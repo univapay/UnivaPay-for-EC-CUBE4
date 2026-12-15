@@ -61,7 +61,9 @@ $body = ChargeCreateRequestBuilder::init(
 )
     ->metadata(
         GenericMetadataBuilder::init()
-            ->orderId('12345')
+            ->orderId(
+                '12345'
+            )
             ->build()
     )
     ->redirect(
@@ -747,7 +749,9 @@ $id = 'c4e87129-cad4-47fb-8ded-b4c0a4ae0dd4';
 $body = ChargeUpdateRequestBuilder::init()
     ->metadata(
         GenericMetadataBuilder::init()
-            ->orderId('1234')
+            ->orderId(
+                '1234'
+            )
             ->build()
     )
     ->build();
@@ -824,7 +828,7 @@ if ($apiResponse->isSuccess()) {
 
 # Capture Charge
 
-Captures a previously authorized charge (where `capture` was set to false during creation).  The capture amount must be less than or equal to the authorized amount, and the currency must match. The request body — and both of its fields — is optional: if omitted entirely, the full outstanding authorized amount (in the originally requested currency) is captured.
+Captures a previously authorized charge (where `capture` was set to false during creation).  The capture amount must be less than or equal to the authorized amount, and the currency must match. The request body — and both of its fields — is optional: if omitted entirely, the full outstanding authorized amount (in the originally requested currency) is captured. Partial capture (an amount lower than the authorized amount) is available only where it is enabled; otherwise the request is rejected with `PARTIAL_CAPTURE_NOT_ALLOWED` on the `amount` field. Bank transfer charges always allow it.
 
 ```php
 function captureCharge(

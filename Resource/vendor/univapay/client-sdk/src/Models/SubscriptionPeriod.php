@@ -27,22 +27,24 @@ class SubscriptionPeriod
 
     public const MONTHLY = 'monthly';
 
+    public const BIMONTHLY = 'bimonthly';
+
     public const QUARTERLY = 'quarterly';
 
     public const SEMIANNUALLY = 'semiannually';
 
     public const ANNUALLY = 'annually';
 
-    private const _ALL_VALUES =
-        [
-            self::DAILY,
-            self::WEEKLY,
-            self::BIWEEKLY,
-            self::MONTHLY,
-            self::QUARTERLY,
-            self::SEMIANNUALLY,
-            self::ANNUALLY
-        ];
+    private const _ALL_VALUES = [
+        self::DAILY,
+        self::WEEKLY,
+        self::BIWEEKLY,
+        self::MONTHLY,
+        self::BIMONTHLY,
+        self::QUARTERLY,
+        self::SEMIANNUALLY,
+        self::ANNUALLY
+    ];
 
     /**
      * Ensures that all the given values are present in this Enum.

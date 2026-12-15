@@ -21,7 +21,7 @@ This event's request payload is of type [TokenWebhookEvent](../../../../doc/mode
 ```json
 {
   "id": "11ef0000-0000-4000-8000-000000000001",
-  "event": "token_three_d_s_updated",
+  "event": "token_three_ds_updated",
   "data": {
     "id": "6426bbd2-17bd-41bf-883b-1fe970db48ee",
     "store_id": "fc264608-9a9e-495e-844e-a08129a81af4",

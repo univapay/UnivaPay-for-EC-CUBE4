@@ -19,42 +19,99 @@ use stdClass;
  */
 class WebhookTrigger
 {
+    /**
+     * `token_created` event.
+     */
     public const TOKEN_CREATED = 'token_created';
 
+    /**
+     * `token_updated` event.
+     */
     public const TOKEN_UPDATED = 'token_updated';
 
-    public const TOKEN_THREE_D_S_UPDATED = 'token_three_d_s_updated';
+    /**
+     * `token_three_ds_updated` event.
+     */
+    public const TOKEN_THREE_D_S_UPDATED = 'token_three_ds_updated';
 
+    /**
+     * `token_cvv_auth_updated` event.
+     */
     public const TOKEN_CVV_AUTH_UPDATED = 'token_cvv_auth_updated';
 
+    /**
+     * `token_cvv_auth_check_updated` event.
+     */
     public const TOKEN_CVV_AUTH_CHECK_UPDATED = 'token_cvv_auth_check_updated';
 
+    /**
+     * `token_replaced` event.
+     */
     public const TOKEN_REPLACED = 'token_replaced';
 
+    /**
+     * `charge_updated` event.
+     */
     public const CHARGE_UPDATED = 'charge_updated';
 
+    /**
+     * `charge_finished` event.
+     */
     public const CHARGE_FINISHED = 'charge_finished';
 
+    /**
+     * `refund_finished` event.
+     */
     public const REFUND_FINISHED = 'refund_finished';
 
+    /**
+     * `cancel_finished` event.
+     */
     public const CANCEL_FINISHED = 'cancel_finished';
 
+    /**
+     * `customs_declaration_finished` event.
+     */
     public const CUSTOMS_DECLARATION_FINISHED = 'customs_declaration_finished';
 
+    /**
+     * `recurring_token_deleted` event.
+     */
     public const RECURRING_TOKEN_DELETED = 'recurring_token_deleted';
 
+    /**
+     * `bank_transfer_status_updated` event.
+     */
     public const BANK_TRANSFER_STATUS_UPDATED = 'bank_transfer_status_updated';
 
+    /**
+     * `subscription_created` event.
+     */
     public const SUBSCRIPTION_CREATED = 'subscription_created';
 
+    /**
+     * `subscription_payment` event.
+     */
     public const SUBSCRIPTION_PAYMENT = 'subscription_payment';
 
+    /**
+     * `subscription_completed` event.
+     */
     public const SUBSCRIPTION_COMPLETED = 'subscription_completed';
 
+    /**
+     * `subscription_failure` event.
+     */
     public const SUBSCRIPTION_FAILURE = 'subscription_failure';
 
+    /**
+     * `subscription_canceled` event.
+     */
     public const SUBSCRIPTION_CANCELED = 'subscription_canceled';
 
+    /**
+     * `subscription_suspended` event.
+     */
     public const SUBSCRIPTION_SUSPENDED = 'subscription_suspended';
 
     private const _ALL_VALUES = [

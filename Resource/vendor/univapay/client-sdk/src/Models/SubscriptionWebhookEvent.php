@@ -25,7 +25,7 @@ use UnivaPay\Utils\DateTimeHelper;
 class SubscriptionWebhookEvent implements \JsonSerializable
 {
     /**
-     * @var string
+     * @var string|null
      */
     private $id;
 
@@ -40,27 +40,23 @@ class SubscriptionWebhookEvent implements \JsonSerializable
     private $data;
 
     /**
-     * @var \DateTime
+     * @var \DateTime|null
      */
     private $createdOn;
 
     /**
-     * @param string $id
      * @param string $event
-     * @param \DateTime $createdOn
      */
-    public function __construct(string $id, string $event, \DateTime $createdOn)
+    public function __construct(string $event)
     {
-        $this->id = $id;
         $this->event = $event;
-        $this->createdOn = $createdOn;
     }
 
     /**
      * Returns Id.
      * Unique ID of this webhook delivery.
      */
-    public function getId(): string
+    public function getId(): ?string
     {
         return $this->id;
     }
@@ -69,10 +65,9 @@ class SubscriptionWebhookEvent implements \JsonSerializable
      * Sets Id.
      * Unique ID of this webhook delivery.
      *
-     * @required
      * @maps id
      */
-    public function setId(string $id): void
+    public function setId(?string $id): void
     {
         $this->id = $id;
     }
@@ -125,7 +120,7 @@ class SubscriptionWebhookEvent implements \JsonSerializable
      * Returns Created On.
      * Timestamp when the event was fired.
      */
-    public function getCreatedOn(): \DateTime
+    public function getCreatedOn(): ?\DateTime
     {
         return $this->createdOn;
     }
@@ -134,11 +129,10 @@ class SubscriptionWebhookEvent implements \JsonSerializable
      * Sets Created On.
      * Timestamp when the event was fired.
      *
-     * @required
      * @maps created_on
      * @factory \UnivaPay\Utils\DateTimeHelper::fromRfc3339DateTime
      */
-    public function setCreatedOn(\DateTime $createdOn): void
+    public function setCreatedOn(?\DateTime $createdOn): void
     {
         $this->createdOn = $createdOn;
     }
@@ -210,12 +204,16 @@ class SubscriptionWebhookEvent implements \JsonSerializable
     public function jsonSerialize(bool $asArrayWhenEmpty = false)
     {
         $json = [];
-        $json['id']         = $this->id;
-        $json['event']      = SubscriptionEvent::checkValue($this->event);
-        if (isset($this->data)) {
-            $json['data']   = $this->data;
+        if (isset($this->id)) {
+            $json['id']         = $this->id;
         }
-        $json['created_on'] = DateTimeHelper::toRfc3339DateTime($this->createdOn);
+        $json['event']          = SubscriptionEvent::checkValue($this->event);
+        if (isset($this->data)) {
+            $json['data']       = $this->data;
+        }
+        if (isset($this->createdOn)) {
+            $json['created_on'] = DateTimeHelper::toRfc3339DateTime($this->createdOn);
+        }
         $json = array_merge($json, $this->additionalProperties);
 
         return (!$asArrayWhenEmpty && empty($json)) ? new stdClass() : $json;

@@ -55,6 +55,11 @@ class Cancel implements \JsonSerializable
     private $mode;
 
     /**
+     * @var array
+     */
+    private $reason = [];
+
+    /**
      * @var \DateTime|null
      */
     private $createdOn;
@@ -179,7 +184,10 @@ class Cancel implements \JsonSerializable
 
     /**
      * Returns Metadata.
-     * A free-form dictionary for custom metadata.
+     * A free-form dictionary for custom metadata (for example `order_id`). Reserved keys: `univapay-name`
+     * (consumer name) and `univapay-phone-number` (consumer phone number), passed to payment processors
+     * that require them (e.g., konbini, bank transfer). Values that look like numbers may be returned as
+     * numbers, even when sent as strings, so read every value as `GenericMetadataValue`.
      */
     public function getMetadata(): ?GenericMetadata
     {
@@ -188,7 +196,10 @@ class Cancel implements \JsonSerializable
 
     /**
      * Sets Metadata.
-     * A free-form dictionary for custom metadata.
+     * A free-form dictionary for custom metadata (for example `order_id`). Reserved keys: `univapay-name`
+     * (consumer name) and `univapay-phone-number` (consumer phone number), passed to payment processors
+     * that require them (e.g., konbini, bank transfer). Values that look like numbers may be returned as
+     * numbers, even when sent as strings, so read every value as `GenericMetadataValue`.
      *
      * @maps metadata
      */
@@ -216,6 +227,42 @@ class Cancel implements \JsonSerializable
     public function setMode(?string $mode): void
     {
         $this->mode = $mode;
+    }
+
+    /**
+     * Returns Reason.
+     * Reason for the cancel, or `null` when none is recorded. Cancels created through the API have no
+     * reason.
+     */
+    public function getReason(): ?string
+    {
+        if (count($this->reason) == 0) {
+            return null;
+        }
+        return $this->reason['value'];
+    }
+
+    /**
+     * Sets Reason.
+     * Reason for the cancel, or `null` when none is recorded. Cancels created through the API have no
+     * reason.
+     *
+     * @maps reason
+     * @factory \UnivaPay\Models\CancelReason::checkValue
+     */
+    public function setReason(?string $reason): void
+    {
+        $this->reason['value'] = $reason;
+    }
+
+    /**
+     * Unsets Reason.
+     * Reason for the cancel, or `null` when none is recorded. Cancels created through the API have no
+     * reason.
+     */
+    public function unsetReason(): void
+    {
+        $this->reason = [];
     }
 
     /**
@@ -277,6 +324,7 @@ class Cancel implements \JsonSerializable
                 'error' => $this->getError(),
                 'metadata' => $this->metadata,
                 'mode' => $this->mode,
+                'reason' => $this->getReason(),
                 'createdOn' => $this->createdOn,
                 'updatedOn' => $this->updatedOn,
                 'additionalProperties' => $this->additionalProperties
@@ -292,6 +340,7 @@ class Cancel implements \JsonSerializable
         'error',
         'metadata',
         'mode',
+        'reason',
         'created_on',
         'updated_on'
     ];
@@ -362,6 +411,9 @@ class Cancel implements \JsonSerializable
         }
         if (isset($this->mode)) {
             $json['mode']       = ChargeMode::checkValue($this->mode);
+        }
+        if (!empty($this->reason)) {
+            $json['reason']     = CancelReason::checkValue($this->reason['value']);
         }
         if (isset($this->createdOn)) {
             $json['created_on'] = DateTimeHelper::toRfc3339DateTime($this->createdOn);

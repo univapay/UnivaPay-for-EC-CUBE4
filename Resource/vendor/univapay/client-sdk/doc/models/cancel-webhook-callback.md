@@ -14,8 +14,8 @@ Webhook envelope whose `data` payload is a Cancel resource.
 | Name | Type | Tags | Description | Getter | Setter |
 |  --- | --- | --- | --- | --- | --- |
 | `event` | [`?string(CancelEvent)`](../../doc/models/cancel-event.md) | Optional | Event type discriminator — always `cancel_finished` for this callback. | getEvent(): ?string | setEvent(?string event): void |
-| `id` | `string` | Required | Unique ID of this webhook delivery. | getId(): string | setId(string id): void |
-| `createdOn` | `DateTime` | Required | Timestamp when the event was fired. | getCreatedOn(): \DateTime | setCreatedOn(\DateTime createdOn): void |
+| `id` | `?string` | Optional | Unique ID of this webhook delivery. | getId(): ?string | setId(?string id): void |
+| `createdOn` | `?DateTime` | Optional | Timestamp when the event was fired. | getCreatedOn(): ?\DateTime | setCreatedOn(?\DateTime createdOn): void |
 | `data` | [`?Cancel`](../../doc/models/cancel.md) | Optional | Represents a cancellation request for a charge. | getData(): ?Cancel | setData(?Cancel data): void |
 | `additionalProperties` | `array<string, array>` | Optional | - | findAdditionalProperty(string key): array | additionalProperty(string key, array value): void |
 
@@ -23,18 +23,17 @@ Webhook envelope whose `data` payload is a Cancel resource.
 
 ```php
 use UnivaPay\Models\Builders\CancelWebhookCallbackBuilder;
-use UnivaPay\Utils\DateTimeHelper;
 use UnivaPay\Models\CancelEvent;
+use UnivaPay\Utils\DateTimeHelper;
 use UnivaPay\Models\Builders\CancelBuilder;
 use UnivaPay\Models\CancelStatus;
 use UnivaPay\Models\Builders\GenericMetadataBuilder;
 use UnivaPay\Models\ChargeMode;
 
-$cancelWebhookCallback = CancelWebhookCallbackBuilder::init(
-    '11ef0000-0000-4000-8000-000000000001',
-    DateTimeHelper::fromRfc3339DateTimeRequired('2026-04-09T07:35:50.000000Z')
-)
+$cancelWebhookCallback = CancelWebhookCallbackBuilder::init()
     ->event(CancelEvent::CANCEL_FINISHED)
+    ->id('11ef0000-0000-4000-8000-000000000001')
+    ->createdOn(DateTimeHelper::fromRfc3339DateTime('2026-04-09T07:35:50.000000Z'))
     ->data(
         CancelBuilder::init()
             ->id('a1b2c3d4-e5f6-7890-abcd-ef1234567890')
@@ -46,7 +45,9 @@ $cancelWebhookCallback = CancelWebhookCallbackBuilder::init(
             )
             ->metadata(
                 GenericMetadataBuilder::init()
-                    ->orderId('order_12345')
+                    ->orderId(
+                        'order_12345'
+                    )
                     ->build()
             )
             ->mode(ChargeMode::LIVE)

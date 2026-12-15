@@ -14,81 +14,111 @@ use stdClass;
 use UnivaPay\ApiHelper;
 
 /**
- * A free-form dictionary for custom metadata.
+ * A free-form dictionary for custom metadata (for example `order_id`). Reserved keys: `univapay-name`
+ * (consumer name) and `univapay-phone-number` (consumer phone number), passed to payment processors
+ * that require them (e.g., konbini, bank transfer). Values that look like numbers may be returned as
+ * numbers, even when sent as strings, so read every value as `GenericMetadataValue`.
  */
 class GenericMetadata implements \JsonSerializable
 {
     /**
-     * @var string|null
+     * @var string|null|int|float|bool|null
      */
     private $orderId;
 
     /**
-     * @var string|null
+     * @var string|null|int|float|bool|null
      */
     private $univapayName;
 
     /**
-     * @var string|null
+     * @var string|null|int|float|bool|null
      */
     private $univapayPhoneNumber;
 
     /**
      * Returns Order Id.
-     * Example of a custom metadata key.
+     * Allowed values for metadata properties. Values may be a string, number, boolean, null, or an array
+     * of any of the above — but not a nested object; the server rejects metadata whose direct property
+     * values are JSON objects.
+     *
+     * @return string|null|int|float|bool|null
      */
-    public function getOrderId(): ?string
+    public function getOrderId()
     {
         return $this->orderId;
     }
 
     /**
      * Sets Order Id.
-     * Example of a custom metadata key.
+     * Allowed values for metadata properties. Values may be a string, number, boolean, null, or an array
+     * of any of the above — but not a nested object; the server rejects metadata whose direct property
+     * values are JSON objects.
      *
      * @maps order_id
+     * @mapsBy anyOf(anyOf(anyOf(string,null),int,float,bool,anyOf(anyOf(string,null),int,float,bool)[]),null)
+     *
+     * @param string|null|int|float|bool|null $orderId
      */
-    public function setOrderId(?string $orderId): void
+    public function setOrderId($orderId): void
     {
         $this->orderId = $orderId;
     }
 
     /**
      * Returns Univapay Name.
-     * Consumer name passed to payment processors that require it (e.g., konbini, bank transfer).
+     * Allowed values for metadata properties. Values may be a string, number, boolean, null, or an array
+     * of any of the above — but not a nested object; the server rejects metadata whose direct property
+     * values are JSON objects.
+     *
+     * @return string|null|int|float|bool|null
      */
-    public function getUnivapayName(): ?string
+    public function getUnivapayName()
     {
         return $this->univapayName;
     }
 
     /**
      * Sets Univapay Name.
-     * Consumer name passed to payment processors that require it (e.g., konbini, bank transfer).
+     * Allowed values for metadata properties. Values may be a string, number, boolean, null, or an array
+     * of any of the above — but not a nested object; the server rejects metadata whose direct property
+     * values are JSON objects.
      *
      * @maps univapay-name
+     * @mapsBy anyOf(anyOf(anyOf(string,null),int,float,bool,anyOf(anyOf(string,null),int,float,bool)[]),null)
+     *
+     * @param string|null|int|float|bool|null $univapayName
      */
-    public function setUnivapayName(?string $univapayName): void
+    public function setUnivapayName($univapayName): void
     {
         $this->univapayName = $univapayName;
     }
 
     /**
      * Returns Univapay Phone Number.
-     * Consumer phone number passed to payment processors that require it.
+     * Allowed values for metadata properties. Values may be a string, number, boolean, null, or an array
+     * of any of the above — but not a nested object; the server rejects metadata whose direct property
+     * values are JSON objects.
+     *
+     * @return string|null|int|float|bool|null
      */
-    public function getUnivapayPhoneNumber(): ?string
+    public function getUnivapayPhoneNumber()
     {
         return $this->univapayPhoneNumber;
     }
 
     /**
      * Sets Univapay Phone Number.
-     * Consumer phone number passed to payment processors that require it.
+     * Allowed values for metadata properties. Values may be a string, number, boolean, null, or an array
+     * of any of the above — but not a nested object; the server rejects metadata whose direct property
+     * values are JSON objects.
      *
      * @maps univapay-phone-number
+     * @mapsBy anyOf(anyOf(anyOf(string,null),int,float,bool,anyOf(anyOf(string,null),int,float,bool)[]),null)
+     *
+     * @param string|null|int|float|bool|null $univapayPhoneNumber
      */
-    public function setUnivapayPhoneNumber(?string $univapayPhoneNumber): void
+    public function setUnivapayPhoneNumber($univapayPhoneNumber): void
     {
         $this->univapayPhoneNumber = $univapayPhoneNumber;
     }
@@ -179,13 +209,28 @@ class GenericMetadata implements \JsonSerializable
     {
         $json = [];
         if (isset($this->orderId)) {
-            $json['order_id']              = $this->orderId;
+            $json['order_id']              =
+                ApiHelper::getJsonHelper()->verifyTypes(
+                    $this->orderId,
+                    'anyOf(anyOf(anyOf(string,null),int,float,bool,anyOf(anyOf(string,null),int,float' .
+                    ',bool)[]),null)'
+                );
         }
         if (isset($this->univapayName)) {
-            $json['univapay-name']         = $this->univapayName;
+            $json['univapay-name']         =
+                ApiHelper::getJsonHelper()->verifyTypes(
+                    $this->univapayName,
+                    'anyOf(anyOf(anyOf(string,null),int,float,bool,anyOf(anyOf(string,null),int,float' .
+                    ',bool)[]),null)'
+                );
         }
         if (isset($this->univapayPhoneNumber)) {
-            $json['univapay-phone-number'] = $this->univapayPhoneNumber;
+            $json['univapay-phone-number'] =
+                ApiHelper::getJsonHelper()->verifyTypes(
+                    $this->univapayPhoneNumber,
+                    'anyOf(anyOf(anyOf(string,null),int,float,bool,anyOf(anyOf(string,null),int,float' .
+                    ',bool)[]),null)'
+                );
         }
         $json = array_merge($json, $this->extractAdditionalProperties());
 

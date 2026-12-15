@@ -54,9 +54,15 @@ $refundList = RefundListBuilder::init()
                 )
                 ->metadata(
                     GenericMetadataBuilder::init()
-                        ->orderId('order_id0')
-                        ->univapayName('univapay-name8')
-                        ->univapayPhoneNumber('univapay-phone-number2')
+                        ->orderId(
+                            'String1'
+                        )
+                        ->univapayName(
+                            'String9'
+                        )
+                        ->univapayPhoneNumber(
+                            'String3'
+                        )
                         ->additionalProperty('exampleAdditionalProperty', 'String4')
                         ->build()
                 )
@@ -85,9 +91,15 @@ $refundList = RefundListBuilder::init()
                 )
                 ->metadata(
                     GenericMetadataBuilder::init()
-                        ->orderId('ORD-1002')
-                        ->univapayName('univapay-name8')
-                        ->univapayPhoneNumber('univapay-phone-number2')
+                        ->orderId(
+                            'ORD-1002'
+                        )
+                        ->univapayName(
+                            'String9'
+                        )
+                        ->univapayPhoneNumber(
+                            'String3'
+                        )
                         ->additionalProperty('exampleAdditionalProperty', 'String4')
                         ->build()
                 )

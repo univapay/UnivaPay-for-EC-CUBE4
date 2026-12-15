@@ -12,7 +12,6 @@ namespace UnivaPay\Models\Builders;
 
 use Core\Utils\CoreHelper;
 use UnivaPay\Models\IssuerToken;
-use UnivaPay\Models\IssuerTokenPayload;
 
 /**
  * Builder for model IssuerToken
@@ -84,9 +83,9 @@ class IssuerTokenBuilder
     /**
      * Sets payload field.
      *
-     * @param IssuerTokenPayload|null $value
+     * @param array|null $value
      */
-    public function payload(?IssuerTokenPayload $value): self
+    public function payload(?array $value): self
     {
         $this->instance->setPayload($value);
         return $this;

@@ -34,7 +34,7 @@ class TokenHandler
             return ApiHelper::getJsonHelper()->mapTypes(
                 $payload,
                 'oneOf{event2}(TokenWebhookEvent{tokenCreated},TokenWebhookEvent{tokenUpdated},' .
-                'TokenWebhookEvent{tokenThreeDSUpdated},TokenWebhookEvent{tokenCvvAuthUpdated},T' .
+                'TokenWebhookEvent{tokenThreeDsUpdated},TokenWebhookEvent{tokenCvvAuthUpdated},T' .
                 'okenWebhookEvent{tokenCvvAuthCheckUpdated},TokenWebhookEvent{tokenReplaced},Tok' .
                 'enWebhookEvent{recurringTokenDeleted})'
             );

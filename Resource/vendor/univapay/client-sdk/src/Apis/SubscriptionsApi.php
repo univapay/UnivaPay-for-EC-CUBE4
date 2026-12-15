@@ -38,7 +38,11 @@ use UnivaPay\Models\SubscriptionUpdateRequest;
 class SubscriptionsApi extends BaseApi
 {
     /**
-     * Creates a new subscription.
+     * Creates a new subscription. The token's payment method must be allowed for the subscription: with a
+     * `subscription_plan` or `installment_plan`, it must be one the plan allows (otherwise
+     * `SUBSCRIPTION_PAYMENT_TYPE_NOT_ALLOWED_FOR_PLAN` or `INSTALLMENT_PAYMENT_TYPE_NOT_ALLOWED_FOR_PLAN`);
+     * without a plan, only card, konbini, Apple Pay and Paidy tokens are accepted. Bank transfer tokens
+     * are rejected with `PAYMENT_TYPE_NOT_ALLOWED`.
      *
      * @param string|null $idempotencyKey An optional idempotency key to prevent double charges and
      *        duplicate operations. We recommend a randomly generated UUID (v4).
@@ -59,18 +63,33 @@ class SubscriptionsApi extends BaseApi
             );
 
         $_resHandler = $this->responseHandler()
-            ->throwErrorOn('400', ErrorType::initWithErrorTemplate('HTTP 400 Bad Request: {$response.body#/code}'))
+            ->throwErrorOn(
+                '400',
+                ErrorType::initWithErrorTemplate(
+                    'HTTP 400 Bad Request: {$response.body#/code}',
+                    ApiErrorException::class
+                )
+            )
             ->throwErrorOn(
                 '401',
-                ErrorType::initWithErrorTemplate('HTTP 401 Unauthorized: {$response.body#/code}')
+                ErrorType::initWithErrorTemplate(
+                    'HTTP 401 Unauthorized: {$response.body#/code}',
+                    ApiErrorException::class
+                )
             )
-            ->throwErrorOn('403', ErrorType::initWithErrorTemplate('HTTP 403 Forbidden: {$response.body#/code}'))
-            ->throwErrorOn('404', ErrorType::initWithErrorTemplate('HTTP 404 Not Found: {$response.body#/code}'))
-            ->throwErrorOn('409', ErrorType::initWithErrorTemplate('HTTP 409 Conflict: {$response.body#/code}'))
+            ->throwErrorOn(
+                '403',
+                ErrorType::initWithErrorTemplate(
+                    'HTTP 403 Forbidden: {$response.body#/code}',
+                    ApiErrorException::class
+                )
+            )
             ->throwErrorOn(
                 '429',
                 ErrorType::initWithErrorTemplate('HTTP 429 Rate Limited: {$response.body#/code}')
             )
+            ->throwErrorOn('404', ErrorType::initWithErrorTemplate('HTTP 404 Not Found: {$response.body#/code}'))
+            ->throwErrorOn('409', ErrorType::initWithErrorTemplate('HTTP 409 Conflict: {$response.body#/code}'))
             ->throwErrorOn(
                 '500',
                 ErrorType::initWithErrorTemplate('HTTP 500 Server Error: {$response.body#/code}')
@@ -108,31 +127,44 @@ class SubscriptionsApi extends BaseApi
         $_reqBuilder = $this->requestBuilder(RequestMethod::GET, '/subscriptions')
             ->auth('JWT_TOKEN')
             ->parameters(
-                QueryParam::init('search', $search)->unIndexed(),
-                QueryParam::init('status', $status)
-                    ->unIndexed()
-                    ->serializeBy([SubscriptionStatus::class, 'checkValue']),
-                QueryParam::init('mode', $mode)->unIndexed()->serializeBy([ChargeMode::class, 'checkValue']),
-                QueryParam::init('limit', $limit)->unIndexed(),
-                QueryParam::init('cursor', $cursor)->unIndexed(),
+                QueryParam::init('search', $search)->plain(),
+                QueryParam::init('status', $status)->plain()->serializeBy([SubscriptionStatus::class, 'checkValue']),
+                QueryParam::init('mode', $mode)->plain()->serializeBy([ChargeMode::class, 'checkValue']),
+                QueryParam::init('limit', $limit)->plain(),
+                QueryParam::init('cursor', $cursor)->plain(),
                 QueryParam::init('cursor_direction', $cursorDirection)
-                    ->unIndexed()
+                    ->plain()
                     ->serializeBy([CursorDirectionQuery::class, 'checkValue'])
             );
 
         $_resHandler = $this->responseHandler()
-            ->throwErrorOn('400', ErrorType::initWithErrorTemplate('HTTP 400 Bad Request: {$response.body#/code}'))
+            ->throwErrorOn(
+                '400',
+                ErrorType::initWithErrorTemplate(
+                    'HTTP 400 Bad Request: {$response.body#/code}',
+                    ApiErrorException::class
+                )
+            )
             ->throwErrorOn(
                 '401',
-                ErrorType::initWithErrorTemplate('HTTP 401 Unauthorized: {$response.body#/code}')
+                ErrorType::initWithErrorTemplate(
+                    'HTTP 401 Unauthorized: {$response.body#/code}',
+                    ApiErrorException::class
+                )
             )
-            ->throwErrorOn('403', ErrorType::initWithErrorTemplate('HTTP 403 Forbidden: {$response.body#/code}'))
-            ->throwErrorOn('404', ErrorType::initWithErrorTemplate('HTTP 404 Not Found: {$response.body#/code}'))
-            ->throwErrorOn('409', ErrorType::initWithErrorTemplate('HTTP 409 Conflict: {$response.body#/code}'))
+            ->throwErrorOn(
+                '403',
+                ErrorType::initWithErrorTemplate(
+                    'HTTP 403 Forbidden: {$response.body#/code}',
+                    ApiErrorException::class
+                )
+            )
             ->throwErrorOn(
                 '429',
                 ErrorType::initWithErrorTemplate('HTTP 429 Rate Limited: {$response.body#/code}')
             )
+            ->throwErrorOn('404', ErrorType::initWithErrorTemplate('HTTP 404 Not Found: {$response.body#/code}'))
+            ->throwErrorOn('409', ErrorType::initWithErrorTemplate('HTTP 409 Conflict: {$response.body#/code}'))
             ->throwErrorOn(
                 '500',
                 ErrorType::initWithErrorTemplate('HTTP 500 Server Error: {$response.body#/code}')
@@ -237,31 +269,44 @@ class SubscriptionsApi extends BaseApi
             ->auth('JWT_TOKEN')
             ->parameters(
                 TemplateParam::init('storeId', $storeId)->required(),
-                QueryParam::init('search', $search)->unIndexed(),
-                QueryParam::init('status', $status)
-                    ->unIndexed()
-                    ->serializeBy([SubscriptionStatus::class, 'checkValue']),
-                QueryParam::init('mode', $mode)->unIndexed()->serializeBy([ChargeMode::class, 'checkValue']),
-                QueryParam::init('limit', $limit)->unIndexed(),
-                QueryParam::init('cursor', $cursor)->unIndexed(),
+                QueryParam::init('search', $search)->plain(),
+                QueryParam::init('status', $status)->plain()->serializeBy([SubscriptionStatus::class, 'checkValue']),
+                QueryParam::init('mode', $mode)->plain()->serializeBy([ChargeMode::class, 'checkValue']),
+                QueryParam::init('limit', $limit)->plain(),
+                QueryParam::init('cursor', $cursor)->plain(),
                 QueryParam::init('cursor_direction', $cursorDirection)
-                    ->unIndexed()
+                    ->plain()
                     ->serializeBy([CursorDirectionQuery::class, 'checkValue'])
             );
 
         $_resHandler = $this->responseHandler()
-            ->throwErrorOn('400', ErrorType::initWithErrorTemplate('HTTP 400 Bad Request: {$response.body#/code}'))
+            ->throwErrorOn(
+                '400',
+                ErrorType::initWithErrorTemplate(
+                    'HTTP 400 Bad Request: {$response.body#/code}',
+                    ApiErrorException::class
+                )
+            )
             ->throwErrorOn(
                 '401',
-                ErrorType::initWithErrorTemplate('HTTP 401 Unauthorized: {$response.body#/code}')
+                ErrorType::initWithErrorTemplate(
+                    'HTTP 401 Unauthorized: {$response.body#/code}',
+                    ApiErrorException::class
+                )
             )
-            ->throwErrorOn('403', ErrorType::initWithErrorTemplate('HTTP 403 Forbidden: {$response.body#/code}'))
-            ->throwErrorOn('404', ErrorType::initWithErrorTemplate('HTTP 404 Not Found: {$response.body#/code}'))
-            ->throwErrorOn('409', ErrorType::initWithErrorTemplate('HTTP 409 Conflict: {$response.body#/code}'))
+            ->throwErrorOn(
+                '403',
+                ErrorType::initWithErrorTemplate(
+                    'HTTP 403 Forbidden: {$response.body#/code}',
+                    ApiErrorException::class
+                )
+            )
             ->throwErrorOn(
                 '429',
                 ErrorType::initWithErrorTemplate('HTTP 429 Rate Limited: {$response.body#/code}')
             )
+            ->throwErrorOn('404', ErrorType::initWithErrorTemplate('HTTP 404 Not Found: {$response.body#/code}'))
+            ->throwErrorOn('409', ErrorType::initWithErrorTemplate('HTTP 409 Conflict: {$response.body#/code}'))
             ->throwErrorOn(
                 '500',
                 ErrorType::initWithErrorTemplate('HTTP 500 Server Error: {$response.body#/code}')
@@ -361,7 +406,7 @@ class SubscriptionsApi extends BaseApi
             ->parameters(
                 TemplateParam::init('storeId', $storeId)->required(),
                 TemplateParam::init('id', $id)->required(),
-                QueryParam::init('polling', $polling)->unIndexed()
+                QueryParam::init('polling', $polling)->plain()
             );
 
         $_resHandler = $this->responseHandler()
@@ -558,10 +603,10 @@ class SubscriptionsApi extends BaseApi
             ->parameters(
                 TemplateParam::init('storeId', $storeId)->required(),
                 TemplateParam::init('subscriptionId', $subscriptionId)->required(),
-                QueryParam::init('limit', $limit)->unIndexed(),
-                QueryParam::init('cursor', $cursor)->unIndexed(),
+                QueryParam::init('limit', $limit)->plain(),
+                QueryParam::init('cursor', $cursor)->plain(),
                 QueryParam::init('cursor_direction', $cursorDirection)
-                    ->unIndexed()
+                    ->plain()
                     ->serializeBy([CursorDirectionQuery::class, 'checkValue'])
             );
 
@@ -840,10 +885,10 @@ class SubscriptionsApi extends BaseApi
                 TemplateParam::init('merchantId', $merchantId)->required(),
                 TemplateParam::init('storeId', $storeId)->required(),
                 TemplateParam::init('subscriptionId', $subscriptionId)->required(),
-                QueryParam::init('limit', $limit)->unIndexed(),
-                QueryParam::init('cursor', $cursor)->unIndexed(),
+                QueryParam::init('limit', $limit)->plain(),
+                QueryParam::init('cursor', $cursor)->plain(),
                 QueryParam::init('cursor_direction', $cursorDirection)
-                    ->unIndexed()
+                    ->plain()
                     ->serializeBy([CursorDirectionQuery::class, 'checkValue'])
             );
 
@@ -925,10 +970,10 @@ class SubscriptionsApi extends BaseApi
                 TemplateParam::init('storeId', $storeId)->required(),
                 TemplateParam::init('subscriptionId', $subscriptionId)->required(),
                 TemplateParam::init('paymentId', $paymentId)->required(),
-                QueryParam::init('limit', $limit)->unIndexed(),
-                QueryParam::init('cursor', $cursor)->unIndexed(),
+                QueryParam::init('limit', $limit)->plain(),
+                QueryParam::init('cursor', $cursor)->plain(),
                 QueryParam::init('cursor_direction', $cursorDirection)
-                    ->unIndexed()
+                    ->plain()
                     ->serializeBy([CursorDirectionQuery::class, 'checkValue'])
             );
 
@@ -1130,7 +1175,11 @@ class SubscriptionsApi extends BaseApi
      * Replaces the payment method (transaction token) used for a subscription. Useful when a card expires
      * or a customer wants to switch payment methods. The new token must belong to the same store, be
      * active, and match the subscription's processing mode (live/test). One-time tokens are not accepted;
-     * use a recurring or subscription token.
+     * use a recurring or subscription token. The token's payment method must be allowed for the
+     * subscription: with a `subscription_plan` or `installment_plan`, it must be one the plan allows
+     * (otherwise `SUBSCRIPTION_PAYMENT_TYPE_NOT_ALLOWED_FOR_PLAN` or
+     * `INSTALLMENT_PAYMENT_TYPE_NOT_ALLOWED_FOR_PLAN`); without a plan, only card, konbini, Apple Pay and
+     * Paidy tokens are accepted. Bank transfer tokens are rejected with `PAYMENT_TYPE_NOT_ALLOWED`.
      *
      * @param string $storeId The unique identifier of the store.
      * @param string $subscriptionId The unique identifier of the subscription.

@@ -33,7 +33,7 @@ class DirectDebitSchedule implements \JsonSerializable
     /**
      * @var \DateTime|null
      */
-    private $merchantBankTransferUploadDeadline;
+    private $merchantBankAccountUploadDeadline;
 
     /**
      * @var \DateTime|null
@@ -89,26 +89,26 @@ class DirectDebitSchedule implements \JsonSerializable
     }
 
     /**
-     * Returns Merchant Bank Transfer Upload Deadline.
+     * Returns Merchant Bank Account Upload Deadline.
      * The last date transfers can be registered or edited for this cycle (振替データアップロード期限). After this,
      * transfers lock.
      */
-    public function getMerchantBankTransferUploadDeadline(): ?\DateTime
+    public function getMerchantBankAccountUploadDeadline(): ?\DateTime
     {
-        return $this->merchantBankTransferUploadDeadline;
+        return $this->merchantBankAccountUploadDeadline;
     }
 
     /**
-     * Sets Merchant Bank Transfer Upload Deadline.
+     * Sets Merchant Bank Account Upload Deadline.
      * The last date transfers can be registered or edited for this cycle (振替データアップロード期限). After this,
      * transfers lock.
      *
-     * @maps merchant_bank_transfer_upload_deadline
+     * @maps merchant_bank_account_upload_deadline
      * @factory \UnivaPay\Utils\DateTimeHelper::fromSimpleDate
      */
-    public function setMerchantBankTransferUploadDeadline(?\DateTime $merchantBankTransferUploadDeadline): void
+    public function setMerchantBankAccountUploadDeadline(?\DateTime $merchantBankAccountUploadDeadline): void
     {
-        $this->merchantBankTransferUploadDeadline = $merchantBankTransferUploadDeadline;
+        $this->merchantBankAccountUploadDeadline = $merchantBankAccountUploadDeadline;
     }
 
     /**
@@ -165,7 +165,7 @@ class DirectDebitSchedule implements \JsonSerializable
             [
                 'merchantBankAccountTransferDate' => $this->merchantBankAccountTransferDate,
                 'merchantBankAccountRegistrationDeadline' => $this->merchantBankAccountRegistrationDeadline,
-                'merchantBankTransferUploadDeadline' => $this->merchantBankTransferUploadDeadline,
+                'merchantBankAccountUploadDeadline' => $this->merchantBankAccountUploadDeadline,
                 'platformResultRegistrationDate' => $this->platformResultRegistrationDate,
                 'platformScheduledPayout' => $this->platformScheduledPayout,
                 'additionalProperties' => $this->additionalProperties
@@ -176,7 +176,7 @@ class DirectDebitSchedule implements \JsonSerializable
     protected $propertyNames = [
         'merchant_bank_account_transfer_date',
         'merchant_bank_account_registration_deadline',
-        'merchant_bank_transfer_upload_deadline',
+        'merchant_bank_account_upload_deadline',
         'platform_result_registration_date',
         'platform_scheduled_payout'
     ];
@@ -239,10 +239,10 @@ class DirectDebitSchedule implements \JsonSerializable
                     $this->merchantBankAccountRegistrationDeadline
                 );
         }
-        if (isset($this->merchantBankTransferUploadDeadline)) {
-            $json['merchant_bank_transfer_upload_deadline']      =
+        if (isset($this->merchantBankAccountUploadDeadline)) {
+            $json['merchant_bank_account_upload_deadline']       =
                 DateTimeHelper::toSimpleDate(
-                    $this->merchantBankTransferUploadDeadline
+                    $this->merchantBankAccountUploadDeadline
                 );
         }
         if (isset($this->platformResultRegistrationDate)) {

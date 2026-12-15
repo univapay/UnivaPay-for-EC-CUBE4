@@ -56,8 +56,8 @@ class RefundCreateRequest implements \JsonSerializable
 
     /**
      * Returns Amount.
-     * Amount to refund in the smallest currency unit. Must be greater than 0 and not exceed the charged
-     * amount. Partial refunds are supported for most payment methods.
+     * Amount to refund in the smallest currency unit. Must be greater than 0 and not exceed the charge's
+     * `charged_amount`. Partial refunds are supported for most payment methods.
      */
     public function getAmount(): int
     {
@@ -66,8 +66,8 @@ class RefundCreateRequest implements \JsonSerializable
 
     /**
      * Sets Amount.
-     * Amount to refund in the smallest currency unit. Must be greater than 0 and not exceed the charged
-     * amount. Partial refunds are supported for most payment methods.
+     * Amount to refund in the smallest currency unit. Must be greater than 0 and not exceed the charge's
+     * `charged_amount`. Partial refunds are supported for most payment methods.
      *
      * @required
      * @maps amount
@@ -79,7 +79,8 @@ class RefundCreateRequest implements \JsonSerializable
 
     /**
      * Returns Currency.
-     * ISO-4217 currency code. Must exactly match the currency of the original charge.
+     * ISO-4217 currency code. Must exactly match the charge's `charged_currency`. For a currency-converted
+     * charge this is the currency the charge was processed in, not the `requested_currency`.
      */
     public function getCurrency(): string
     {
@@ -88,7 +89,8 @@ class RefundCreateRequest implements \JsonSerializable
 
     /**
      * Sets Currency.
-     * ISO-4217 currency code. Must exactly match the currency of the original charge.
+     * ISO-4217 currency code. Must exactly match the charge's `charged_currency`. For a currency-converted
+     * charge this is the currency the charge was processed in, not the `requested_currency`.
      *
      * @required
      * @maps currency
@@ -143,7 +145,10 @@ class RefundCreateRequest implements \JsonSerializable
 
     /**
      * Returns Metadata.
-     * A free-form dictionary for custom metadata.
+     * A free-form dictionary for custom metadata (for example `order_id`). Reserved keys: `univapay-name`
+     * (consumer name) and `univapay-phone-number` (consumer phone number), passed to payment processors
+     * that require them (e.g., konbini, bank transfer). Values that look like numbers may be returned as
+     * numbers, even when sent as strings, so read every value as `GenericMetadataValue`.
      */
     public function getMetadata(): ?GenericMetadata
     {
@@ -152,7 +157,10 @@ class RefundCreateRequest implements \JsonSerializable
 
     /**
      * Sets Metadata.
-     * A free-form dictionary for custom metadata.
+     * A free-form dictionary for custom metadata (for example `order_id`). Reserved keys: `univapay-name`
+     * (consumer name) and `univapay-phone-number` (consumer phone number), passed to payment processors
+     * that require them (e.g., konbini, bank transfer). Values that look like numbers may be returned as
+     * numbers, even when sent as strings, so read every value as `GenericMetadataValue`.
      *
      * @maps metadata
      */

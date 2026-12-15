@@ -23,7 +23,7 @@ Represents a refund issued against a charge.
 | `reason` | [`?string(RefundReasonResponse)`](../../doc/models/refund-reason-response.md) | Optional | Refund reason returned by the API, or `null` when unset. | getReason(): ?string | setReason(?string reason): void |
 | `message` | `?string` | Optional | Optional free-text note about the refund. | getMessage(): ?string | setMessage(?string message): void |
 | `error` | [`?PaymentError`](../../doc/models/payment-error.md) | Optional | Payment error details, or null if successful. | getError(): ?PaymentError | setError(?PaymentError error): void |
-| `metadata` | [`?GenericMetadata`](../../doc/models/generic-metadata.md) | Optional | A free-form dictionary for custom metadata. | getMetadata(): ?GenericMetadata | setMetadata(?GenericMetadata metadata): void |
+| `metadata` | [`?GenericMetadata`](../../doc/models/generic-metadata.md) | Optional | A free-form dictionary for custom metadata (for example `order_id`). Reserved keys: `univapay-name` (consumer name) and `univapay-phone-number` (consumer phone number), passed to payment processors that require them (e.g., konbini, bank transfer). Values that look like numbers may be returned as numbers, even when sent as strings, so read every value as `GenericMetadataValue`. | getMetadata(): ?GenericMetadata | setMetadata(?GenericMetadata metadata): void |
 | `mode` | [`?string(ChargeMode)`](../../doc/models/charge-mode.md) | Optional | Charge Mode schema. | getMode(): ?string | setMode(?string mode): void |
 | `createdOn` | `?DateTime` | Optional | Timestamp when the resource was created. | getCreatedOn(): ?\DateTime | setCreatedOn(?\DateTime createdOn): void |
 | `updatedOn` | `?DateTime` | Optional | Timestamp when the resource was last updated. | getUpdatedOn(): ?\DateTime | setUpdatedOn(?\DateTime updatedOn): void |
@@ -61,9 +61,15 @@ $refund = RefundBuilder::init()
     )
     ->metadata(
         GenericMetadataBuilder::init()
-            ->orderId('12345')
-            ->univapayName('univapay-name8')
-            ->univapayPhoneNumber('univapay-phone-number2')
+            ->orderId(
+                '12345'
+            )
+            ->univapayName(
+                'String9'
+            )
+            ->univapayPhoneNumber(
+                'String3'
+            )
             ->additionalProperty('exampleAdditionalProperty', 'String4')
             ->build()
     )

@@ -20,6 +20,7 @@ use UnivaPay\Exceptions\ApiErrorException;
 use UnivaPay\Http\ApiResponse;
 use UnivaPay\Models\CursorDirectionQuery;
 use UnivaPay\Models\Webhook;
+use UnivaPay\Models\WebhookActiveFilter;
 use UnivaPay\Models\WebhookCreateRequest;
 use UnivaPay\Models\WebhookEventList;
 use UnivaPay\Models\WebhookList;
@@ -35,7 +36,7 @@ class WebhooksApi extends BaseApi
      * @param string|null $cursor Cursor pointing to the resource after which pagination should
      *        continue.
      * @param string|null $cursorDirection Pagination direction relative to the supplied cursor.
-     * @param bool|null $active Filter by active status.
+     * @param string|null $active Filter by active status.
      *
      * @return ApiResponse Response from the API call
      */
@@ -44,18 +45,18 @@ class WebhooksApi extends BaseApi
         ?int $limit = 10,
         ?string $cursor = null,
         ?string $cursorDirection = CursorDirectionQuery::DESC,
-        ?bool $active = null
+        ?string $active = WebhookActiveFilter::ACTIVE
     ): ApiResponse {
         $_reqBuilder = $this->requestBuilder(RequestMethod::GET, '/stores/{storeId}/webhooks')
             ->auth('JWT_TOKEN')
             ->parameters(
                 TemplateParam::init('storeId', $storeId)->required(),
-                QueryParam::init('limit', $limit)->unIndexed(),
-                QueryParam::init('cursor', $cursor)->unIndexed(),
+                QueryParam::init('limit', $limit)->plain(),
+                QueryParam::init('cursor', $cursor)->plain(),
                 QueryParam::init('cursor_direction', $cursorDirection)
-                    ->unIndexed()
+                    ->plain()
                     ->serializeBy([CursorDirectionQuery::class, 'checkValue']),
-                QueryParam::init('active', $active)->unIndexed()
+                QueryParam::init('active', $active)->plain()->serializeBy([WebhookActiveFilter::class, 'checkValue'])
             );
 
         $_resHandler = $this->responseHandler()
@@ -363,10 +364,10 @@ class WebhooksApi extends BaseApi
             ->parameters(
                 TemplateParam::init('storeId', $storeId)->required(),
                 TemplateParam::init('id', $id)->required(),
-                QueryParam::init('limit', $limit)->unIndexed(),
-                QueryParam::init('cursor', $cursor)->unIndexed(),
+                QueryParam::init('limit', $limit)->plain(),
+                QueryParam::init('cursor', $cursor)->plain(),
                 QueryParam::init('cursor_direction', $cursorDirection)
-                    ->unIndexed()
+                    ->plain()
                     ->serializeBy([CursorDirectionQuery::class, 'checkValue'])
             );
 

@@ -41,7 +41,7 @@ class ApiHelper
         'chargeFinished' => 'charge_finished',
         'tokenCreated' => 'token_created',
         'tokenUpdated' => 'token_updated',
-        'tokenThreeDSUpdated' => 'token_three_d_s_updated',
+        'tokenThreeDsUpdated' => 'token_three_ds_updated',
         'tokenCvvAuthUpdated' => 'token_cvv_auth_updated',
         'tokenCvvAuthCheckUpdated' => 'token_cvv_auth_check_updated',
         'tokenReplaced' => 'token_replaced',

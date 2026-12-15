@@ -16,7 +16,7 @@ use UnivaPay\Utils\DateTimeHelper;
 
 /**
  * Webhook envelope for transaction token lifecycle events. Fired as `token_created` when a token is
- * created, `token_updated` on metadata changes, `token_three_d_s_updated` on 3-D Secure data changes,
+ * created, `token_updated` on metadata changes, `token_three_ds_updated` on 3-D Secure data changes,
  * `token_cvv_auth_updated` on CVV authorization changes, `token_cvv_auth_check_updated` on CVV auth
  * check changes, `token_replaced` when a token is replaced by a new one (e.g., after a card update),
  * and `recurring_token_deleted` when a recurring token is deleted. The `data` field contains the full
@@ -25,7 +25,7 @@ use UnivaPay\Utils\DateTimeHelper;
 class TokenWebhookEvent implements \JsonSerializable
 {
     /**
-     * @var string
+     * @var string|null
      */
     private $id;
 
@@ -40,27 +40,23 @@ class TokenWebhookEvent implements \JsonSerializable
     private $data;
 
     /**
-     * @var \DateTime
+     * @var \DateTime|null
      */
     private $createdOn;
 
     /**
-     * @param string $id
      * @param string $event
-     * @param \DateTime $createdOn
      */
-    public function __construct(string $id, string $event, \DateTime $createdOn)
+    public function __construct(string $event)
     {
-        $this->id = $id;
         $this->event = $event;
-        $this->createdOn = $createdOn;
     }
 
     /**
      * Returns Id.
      * Unique ID of this webhook delivery.
      */
-    public function getId(): string
+    public function getId(): ?string
     {
         return $this->id;
     }
@@ -69,17 +65,16 @@ class TokenWebhookEvent implements \JsonSerializable
      * Sets Id.
      * Unique ID of this webhook delivery.
      *
-     * @required
      * @maps id
      */
-    public function setId(string $id): void
+    public function setId(?string $id): void
     {
         $this->id = $id;
     }
 
     /**
      * Returns Event.
-     * Event type discriminator — `token_created`, `token_updated`, `token_three_d_s_updated`,
+     * Event type discriminator — `token_created`, `token_updated`, `token_three_ds_updated`,
      * `token_cvv_auth_updated`, `token_cvv_auth_check_updated`, `token_replaced`, or
      * `recurring_token_deleted`.
      */
@@ -90,7 +85,7 @@ class TokenWebhookEvent implements \JsonSerializable
 
     /**
      * Sets Event.
-     * Event type discriminator — `token_created`, `token_updated`, `token_three_d_s_updated`,
+     * Event type discriminator — `token_created`, `token_updated`, `token_three_ds_updated`,
      * `token_cvv_auth_updated`, `token_cvv_auth_check_updated`, `token_replaced`, or
      * `recurring_token_deleted`.
      *
@@ -134,7 +129,7 @@ class TokenWebhookEvent implements \JsonSerializable
      * Returns Created On.
      * Timestamp when the event was fired.
      */
-    public function getCreatedOn(): \DateTime
+    public function getCreatedOn(): ?\DateTime
     {
         return $this->createdOn;
     }
@@ -143,11 +138,10 @@ class TokenWebhookEvent implements \JsonSerializable
      * Sets Created On.
      * Timestamp when the event was fired.
      *
-     * @required
      * @maps created_on
      * @factory \UnivaPay\Utils\DateTimeHelper::fromRfc3339DateTime
      */
-    public function setCreatedOn(\DateTime $createdOn): void
+    public function setCreatedOn(?\DateTime $createdOn): void
     {
         $this->createdOn = $createdOn;
     }
@@ -219,10 +213,12 @@ class TokenWebhookEvent implements \JsonSerializable
     public function jsonSerialize(bool $asArrayWhenEmpty = false)
     {
         $json = [];
-        $json['id']         = $this->id;
-        $json['event']      = TokenEvent::checkValue($this->event);
+        if (isset($this->id)) {
+            $json['id']         = $this->id;
+        }
+        $json['event']          = TokenEvent::checkValue($this->event);
         if (isset($this->data)) {
-            $json['data']   =
+            $json['data']       =
                 ApiHelper::getJsonHelper()->verifyTypes(
                     $this->data,
                     'anyOf(oneOf{paymentType2}(CardTransactionToken{card2},KonbiniTransactionToken{ko' .
@@ -231,7 +227,9 @@ class TokenWebhookEvent implements \JsonSerializable
                     'sactionToken{qrMerchant2}),null)'
                 );
         }
-        $json['created_on'] = DateTimeHelper::toRfc3339DateTime($this->createdOn);
+        if (isset($this->createdOn)) {
+            $json['created_on'] = DateTimeHelper::toRfc3339DateTime($this->createdOn);
+        }
         $json = array_merge($json, $this->additionalProperties);
 
         return (!$asArrayWhenEmpty && empty($json)) ? new stdClass() : $json;

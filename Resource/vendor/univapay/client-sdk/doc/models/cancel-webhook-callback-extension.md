@@ -38,7 +38,9 @@ $cancelWebhookCallbackExtension = CancelWebhookCallbackExtensionBuilder::init()
             )
             ->metadata(
                 GenericMetadataBuilder::init()
-                    ->orderId('order_12345')
+                    ->orderId(
+                        'order_12345'
+                    )
                     ->build()
             )
             ->mode(ChargeMode::LIVE)

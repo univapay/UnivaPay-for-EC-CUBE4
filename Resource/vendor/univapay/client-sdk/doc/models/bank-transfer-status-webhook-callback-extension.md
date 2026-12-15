@@ -40,12 +40,16 @@ $bankTransferStatusWebhookCallbackExtension = BankTransferStatusWebhookCallbackE
             ->amountDifference(0)
             ->tokenMetadata(
                 GenericMetadataBuilder::init()
-                    ->orderId('12345')
+                    ->orderId(
+                        '12345'
+                    )
                     ->build()
             )
             ->chargeMetadata(
                 GenericMetadataBuilder::init()
-                    ->orderId('order_12345')
+                    ->orderId(
+                        'order_12345'
+                    )
                     ->build()
             )
             ->build()

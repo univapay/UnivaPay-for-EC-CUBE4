@@ -53,12 +53,12 @@ class RefundsApi extends BaseApi
             ->parameters(
                 TemplateParam::init('storeId', $storeId)->required(),
                 TemplateParam::init('chargeId', $chargeId)->required(),
-                QueryParam::init('limit', $limit)->unIndexed(),
-                QueryParam::init('cursor', $cursor)->unIndexed(),
+                QueryParam::init('limit', $limit)->plain(),
+                QueryParam::init('cursor', $cursor)->plain(),
                 QueryParam::init('cursor_direction', $cursorDirection)
-                    ->unIndexed()
+                    ->plain()
                     ->serializeBy([CursorDirectionQuery::class, 'checkValue']),
-                QueryParam::init('metadata', $metadata)->unIndexed()
+                QueryParam::init('metadata', $metadata)->plain()
             );
 
         $_resHandler = $this->responseHandler()
@@ -202,7 +202,7 @@ class RefundsApi extends BaseApi
                 TemplateParam::init('storeId', $storeId)->required(),
                 TemplateParam::init('chargeId', $chargeId)->required(),
                 TemplateParam::init('id', $id)->required(),
-                QueryParam::init('polling', $polling)->unIndexed()
+                QueryParam::init('polling', $polling)->plain()
             );
 
         $_resHandler = $this->responseHandler()
@@ -241,7 +241,8 @@ class RefundsApi extends BaseApi
     }
 
     /**
-     * Updates metadata, message, or reason on an existing refund.
+     * Updates metadata, message, or reason on an existing refund. A reason change that is not allowed is
+     * rejected with `INVALID_REFUND_REASON`.
      *
      * @param string $storeId The unique identifier of the store.
      * @param string $chargeId The unique identifier of the charge.

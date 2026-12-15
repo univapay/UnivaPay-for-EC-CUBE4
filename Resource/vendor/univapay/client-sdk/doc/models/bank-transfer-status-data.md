@@ -23,8 +23,8 @@ Data payload for `bank_transfer_status_updated` webhook events. Contains the ban
 | `currency` | `?string` | Optional | ISO 4217 currency code. | getCurrency(): ?string | setCurrency(?string currency): void |
 | `amount` | `?int` | Optional | Total charge amount in minor currency units. | getAmount(): ?int | setAmount(?int amount): void |
 | `amountDifference` | `?int` | Optional | Difference between paid and expected amount (positive = over, negative = under). | getAmountDifference(): ?int | setAmountDifference(?int amountDifference): void |
-| `tokenMetadata` | [`?GenericMetadata`](../../doc/models/generic-metadata.md) | Optional | A free-form dictionary for custom metadata. | getTokenMetadata(): ?GenericMetadata | setTokenMetadata(?GenericMetadata tokenMetadata): void |
-| `chargeMetadata` | [`?GenericMetadata`](../../doc/models/generic-metadata.md) | Optional | A free-form dictionary for custom metadata. | getChargeMetadata(): ?GenericMetadata | setChargeMetadata(?GenericMetadata chargeMetadata): void |
+| `tokenMetadata` | [`?GenericMetadata`](../../doc/models/generic-metadata.md) | Optional | A free-form dictionary for custom metadata (for example `order_id`). Reserved keys: `univapay-name` (consumer name) and `univapay-phone-number` (consumer phone number), passed to payment processors that require them (e.g., konbini, bank transfer). Values that look like numbers may be returned as numbers, even when sent as strings, so read every value as `GenericMetadataValue`. | getTokenMetadata(): ?GenericMetadata | setTokenMetadata(?GenericMetadata tokenMetadata): void |
+| `chargeMetadata` | [`?GenericMetadata`](../../doc/models/generic-metadata.md) | Optional | A free-form dictionary for custom metadata (for example `order_id`). Reserved keys: `univapay-name` (consumer name) and `univapay-phone-number` (consumer phone number), passed to payment processors that require them (e.g., konbini, bank transfer). Values that look like numbers may be returned as numbers, even when sent as strings, so read every value as `GenericMetadataValue`. | getChargeMetadata(): ?GenericMetadata | setChargeMetadata(?GenericMetadata chargeMetadata): void |
 | `additionalProperties` | `array<string, array>` | Optional | - | findAdditionalProperty(string key): array | additionalProperty(string key, array value): void |
 
 ## Example
@@ -48,12 +48,16 @@ $bankTransferStatusData = BankTransferStatusDataBuilder::init()
     ->amountDifference(0)
     ->tokenMetadata(
         GenericMetadataBuilder::init()
-            ->orderId('12345')
+            ->orderId(
+                '12345'
+            )
             ->build()
     )
     ->chargeMetadata(
         GenericMetadataBuilder::init()
-            ->orderId('order_12345')
+            ->orderId(
+                'order_12345'
+            )
             ->build()
     )
     ->build();

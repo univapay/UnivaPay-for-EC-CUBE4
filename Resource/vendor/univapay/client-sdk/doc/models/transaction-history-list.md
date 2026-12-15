@@ -52,9 +52,15 @@ $transactionHistoryList = TransactionHistoryListBuilder::init()
                 ->status(TransactionHistoryStatus::SUCCESSFUL)
                 ->metadata(
                     GenericMetadataBuilder::init()
-                        ->orderId('order_id0')
-                        ->univapayName('univapay-name8')
-                        ->univapayPhoneNumber('univapay-phone-number2')
+                        ->orderId(
+                            'String1'
+                        )
+                        ->univapayName(
+                            'String9'
+                        )
+                        ->univapayPhoneNumber(
+                            'String3'
+                        )
                         ->additionalProperty('exampleAdditionalProperty', 'String4')
                         ->build()
                 )
@@ -105,9 +111,15 @@ $transactionHistoryList = TransactionHistoryListBuilder::init()
                 ->status(TransactionHistoryStatus::SUCCESSFUL)
                 ->metadata(
                     GenericMetadataBuilder::init()
-                        ->orderId('order_id0')
-                        ->univapayName('univapay-name8')
-                        ->univapayPhoneNumber('univapay-phone-number2')
+                        ->orderId(
+                            'String1'
+                        )
+                        ->univapayName(
+                            'String9'
+                        )
+                        ->univapayPhoneNumber(
+                            'String3'
+                        )
                         ->additionalProperty('exampleAdditionalProperty', 'String4')
                         ->build()
                 )

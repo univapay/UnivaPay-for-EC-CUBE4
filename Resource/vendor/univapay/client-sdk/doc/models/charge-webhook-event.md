@@ -13,10 +13,10 @@ Webhook envelope for charge lifecycle events. Fired as `charge_updated` whenever
 
 | Name | Type | Tags | Description | Getter | Setter |
 |  --- | --- | --- | --- | --- | --- |
-| `id` | `string` | Required | Unique ID of this webhook delivery. | getId(): string | setId(string id): void |
+| `id` | `?string` | Optional | Unique ID of this webhook delivery. | getId(): ?string | setId(?string id): void |
 | `event` | [`string(ChargeEvent)`](../../doc/models/charge-event.md) | Required | Event type discriminator — `charge_updated` or `charge_finished`. | getEvent(): string | setEvent(string event): void |
 | `data` | [`?Charge`](../../doc/models/charge.md) | Optional | Charge resource returned by the payments API. | getData(): ?Charge | setData(?Charge data): void |
-| `createdOn` | `DateTime` | Required | Timestamp when the event was fired. | getCreatedOn(): \DateTime | setCreatedOn(\DateTime createdOn): void |
+| `createdOn` | `?DateTime` | Optional | Timestamp when the event was fired. | getCreatedOn(): ?\DateTime | setCreatedOn(?\DateTime createdOn): void |
 | `additionalProperties` | `array<string, array>` | Optional | - | findAdditionalProperty(string key): array | additionalProperty(string key, array value): void |
 
 ## Example
@@ -24,17 +24,16 @@ Webhook envelope for charge lifecycle events. Fired as `charge_updated` whenever
 ```php
 use UnivaPay\Models\Builders\ChargeWebhookEventBuilder;
 use UnivaPay\Models\ChargeEvent;
-use UnivaPay\Utils\DateTimeHelper;
 use UnivaPay\Models\Builders\ChargeBuilder;
 use UnivaPay\Models\ChargeTransactionTokenType;
+use UnivaPay\Utils\DateTimeHelper;
 use UnivaPay\Models\ChargeStatus;
 use UnivaPay\Models\ChargeMode;
 
 $chargeWebhookEvent = ChargeWebhookEventBuilder::init(
-    '11ef0000-0000-4000-8000-000000000001',
-    ChargeEvent::CHARGE_UPDATED,
-    DateTimeHelper::fromRfc3339DateTimeRequired('2026-04-09T07:35:50.000000Z')
+    ChargeEvent::CHARGE_UPDATED
 )
+    ->id('11ef0000-0000-4000-8000-000000000001')
     ->data(
         ChargeBuilder::init()
             ->id('6efb4e5c-690a-40f3-a4f1-0e19c5f84e98')
@@ -57,6 +56,7 @@ $chargeWebhookEvent = ChargeWebhookEventBuilder::init(
             ->createdOn(DateTimeHelper::fromRfc3339DateTime('2024-06-26T01:51:30.000000Z'))
             ->build()
     )
+    ->createdOn(DateTimeHelper::fromRfc3339DateTime('2026-04-09T07:35:50.000000Z'))
     ->build();
 ```
 

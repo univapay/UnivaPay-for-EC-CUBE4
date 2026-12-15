@@ -113,47 +113,42 @@ class TransactionHistoryApi extends BaseApi
         $_reqBuilder = $this->requestBuilder(RequestMethod::GET, '/transaction_history')
             ->auth('JWT_TOKEN')
             ->parameters(
-                QueryParam::init('mode', $mode)
-                    ->unIndexed()
-                    ->serializeBy([TransactionHistoryMode::class, 'checkValue']),
-                QueryParam::init('short_id', $shortId)->unIndexed(),
-                QueryParam::init('from', $from)->unIndexed(),
-                QueryParam::init('to', $to)->unIndexed(),
+                QueryParam::init('mode', $mode)->plain()->serializeBy([TransactionHistoryMode::class, 'checkValue']),
+                QueryParam::init('short_id', $shortId)->plain(),
+                QueryParam::init('from', $from)->plain(),
+                QueryParam::init('to', $to)->plain(),
                 QueryParam::init('status', $status)
-                    ->unIndexed()
+                    ->plain()
                     ->serializeBy([TransactionHistoryStatus::class, 'checkValue']),
-                QueryParam::init('type', $type)
-                    ->unIndexed()
-                    ->serializeBy([TransactionHistoryType::class, 'checkValue']),
-                QueryParam::init('search', $search)->unIndexed(),
-                QueryParam::init('email', $email)->unIndexed(),
-                QueryParam::init('id', $id)->unIndexed(),
-                QueryParam::init('metadata', $metadata)->unIndexed(),
-                QueryParam::init('card_exp', $cardExp)->unIndexed(),
-                QueryParam::init('card_last_four', $cardLastFour)->unIndexed(),
-                QueryParam::init('cardholder', $cardholder)->unIndexed(),
-                QueryParam::init('card_brand[]', $cardBrand)->unIndexed(),
-                QueryParam::init('brand[]', $brand)->unIndexed(),
-                QueryParam::init('brands[]', $brands)->unIndexed(),
-                QueryParam::init('currency', $currency)->unIndexed(),
+                QueryParam::init('type', $type)->plain()->serializeBy([TransactionHistoryType::class, 'checkValue']),
+                QueryParam::init('search', $search)->plain(),
+                QueryParam::init('email', $email)->plain(),
+                QueryParam::init('id', $id)->plain(),
+                QueryParam::init('metadata', $metadata)->plain(),
+                QueryParam::init('card_exp', $cardExp)->plain(),
+                QueryParam::init('card_last_four', $cardLastFour)->plain(),
+                QueryParam::init('cardholder', $cardholder)->plain(),
+                QueryParam::init('card_brand[]', $cardBrand)->plain(),
+                QueryParam::init('brand[]', $brand)->plain(),
+                QueryParam::init('brands[]', $brands)->plain(),
+                QueryParam::init('currency', $currency)->plain(),
                 QueryParam::init('service_provider', $serviceProvider)
-                    ->unIndexed()
+                    ->plain()
                     ->serializeBy([TransactionHistoryServiceProvider::class, 'checkValue']),
                 QueryParam::init('service_providers[]', $serviceProviders)
-                    ->unIndexed()
+                    ->plain()
                     ->serializeBy([TransactionHistoryServiceProvider::class, 'checkValue']),
-                QueryParam::init('gateway_transaction_id', $gatewayTransactionId)->unIndexed(),
+                QueryParam::init('gateway_transaction_id', $gatewayTransactionId)->plain(),
                 QueryParam::init('bank_transfer_payment_statuses[]', $bankTransferPaymentStatuses)
-                    ->unIndexed()
+                    ->plain()
                     ->serializeBy([BankTransferPaymentStatus::class, 'checkValue']),
                 QueryParam::init('bank_transfer_latest_deposit_date.from', $bankTransferLatestDepositDateFrom)
-                    ->unIndexed(),
-                QueryParam::init('bank_transfer_latest_deposit_date.to', $bankTransferLatestDepositDateTo)
-                    ->unIndexed(),
-                QueryParam::init('limit', $limit)->unIndexed(),
-                QueryParam::init('cursor', $cursor)->unIndexed(),
+                    ->plain(),
+                QueryParam::init('bank_transfer_latest_deposit_date.to', $bankTransferLatestDepositDateTo)->plain(),
+                QueryParam::init('limit', $limit)->plain(),
+                QueryParam::init('cursor', $cursor)->plain(),
                 QueryParam::init('cursor_direction', $cursorDirection)
-                    ->unIndexed()
+                    ->plain()
                     ->serializeBy([CursorDirectionQuery::class, 'checkValue'])
             );
 
@@ -288,47 +283,42 @@ class TransactionHistoryApi extends BaseApi
             ->auth('JWT_TOKEN')
             ->parameters(
                 TemplateParam::init('storeId', $storeId)->required(),
-                QueryParam::init('mode', $mode)
-                    ->unIndexed()
-                    ->serializeBy([TransactionHistoryMode::class, 'checkValue']),
-                QueryParam::init('short_id', $shortId)->unIndexed(),
-                QueryParam::init('from', $from)->unIndexed(),
-                QueryParam::init('to', $to)->unIndexed(),
+                QueryParam::init('mode', $mode)->plain()->serializeBy([TransactionHistoryMode::class, 'checkValue']),
+                QueryParam::init('short_id', $shortId)->plain(),
+                QueryParam::init('from', $from)->plain(),
+                QueryParam::init('to', $to)->plain(),
                 QueryParam::init('status', $status)
-                    ->unIndexed()
+                    ->plain()
                     ->serializeBy([TransactionHistoryStatus::class, 'checkValue']),
-                QueryParam::init('type', $type)
-                    ->unIndexed()
-                    ->serializeBy([TransactionHistoryType::class, 'checkValue']),
-                QueryParam::init('search', $search)->unIndexed(),
-                QueryParam::init('email', $email)->unIndexed(),
-                QueryParam::init('id', $id)->unIndexed(),
-                QueryParam::init('metadata', $metadata)->unIndexed(),
-                QueryParam::init('card_exp', $cardExp)->unIndexed(),
-                QueryParam::init('card_last_four', $cardLastFour)->unIndexed(),
-                QueryParam::init('cardholder', $cardholder)->unIndexed(),
-                QueryParam::init('card_brand[]', $cardBrand)->unIndexed(),
-                QueryParam::init('brand[]', $brand)->unIndexed(),
-                QueryParam::init('brands[]', $brands)->unIndexed(),
-                QueryParam::init('currency', $currency)->unIndexed(),
+                QueryParam::init('type', $type)->plain()->serializeBy([TransactionHistoryType::class, 'checkValue']),
+                QueryParam::init('search', $search)->plain(),
+                QueryParam::init('email', $email)->plain(),
+                QueryParam::init('id', $id)->plain(),
+                QueryParam::init('metadata', $metadata)->plain(),
+                QueryParam::init('card_exp', $cardExp)->plain(),
+                QueryParam::init('card_last_four', $cardLastFour)->plain(),
+                QueryParam::init('cardholder', $cardholder)->plain(),
+                QueryParam::init('card_brand[]', $cardBrand)->plain(),
+                QueryParam::init('brand[]', $brand)->plain(),
+                QueryParam::init('brands[]', $brands)->plain(),
+                QueryParam::init('currency', $currency)->plain(),
                 QueryParam::init('service_provider', $serviceProvider)
-                    ->unIndexed()
+                    ->plain()
                     ->serializeBy([TransactionHistoryServiceProvider::class, 'checkValue']),
                 QueryParam::init('service_providers[]', $serviceProviders)
-                    ->unIndexed()
+                    ->plain()
                     ->serializeBy([TransactionHistoryServiceProvider::class, 'checkValue']),
-                QueryParam::init('gateway_transaction_id', $gatewayTransactionId)->unIndexed(),
+                QueryParam::init('gateway_transaction_id', $gatewayTransactionId)->plain(),
                 QueryParam::init('bank_transfer_payment_statuses[]', $bankTransferPaymentStatuses)
-                    ->unIndexed()
+                    ->plain()
                     ->serializeBy([BankTransferPaymentStatus::class, 'checkValue']),
                 QueryParam::init('bank_transfer_latest_deposit_date.from', $bankTransferLatestDepositDateFrom)
-                    ->unIndexed(),
-                QueryParam::init('bank_transfer_latest_deposit_date.to', $bankTransferLatestDepositDateTo)
-                    ->unIndexed(),
-                QueryParam::init('limit', $limit)->unIndexed(),
-                QueryParam::init('cursor', $cursor)->unIndexed(),
+                    ->plain(),
+                QueryParam::init('bank_transfer_latest_deposit_date.to', $bankTransferLatestDepositDateTo)->plain(),
+                QueryParam::init('limit', $limit)->plain(),
+                QueryParam::init('cursor', $cursor)->plain(),
                 QueryParam::init('cursor_direction', $cursorDirection)
-                    ->unIndexed()
+                    ->plain()
                     ->serializeBy([CursorDirectionQuery::class, 'checkValue'])
             );
 

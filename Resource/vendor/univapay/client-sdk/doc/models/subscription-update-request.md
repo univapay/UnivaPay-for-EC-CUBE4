@@ -20,7 +20,7 @@ Request payload for updating a subscription.
 | `initialAmount` | `?int` | Optional | Different amount for the first charge. Only allowed while the subscription status is still editable (before it has started) and requires the App Token Secret. | getInitialAmount(): ?int | setInitialAmount(?int initialAmount): void |
 | `subscriptionPlan` | [`?SubscriptionPlanSettings`](../../doc/models/subscription-plan-settings.md) | Optional | Configuration for limited-cycle subscriptions (Univapay side). | getSubscriptionPlan(): ?SubscriptionPlanSettings | setSubscriptionPlan(?SubscriptionPlanSettings subscriptionPlan): void |
 | `installmentPlan` | [`?SubscriptionInstallmentPlan`](../../doc/models/subscription-installment-plan.md) | Optional | Configuration for credit card company side installments. | getInstallmentPlan(): ?SubscriptionInstallmentPlan | setInstallmentPlan(?SubscriptionInstallmentPlan installmentPlan): void |
-| `metadata` | [`?GenericMetadata`](../../doc/models/generic-metadata.md) | Optional | A free-form dictionary for custom metadata. | getMetadata(): ?GenericMetadata | setMetadata(?GenericMetadata metadata): void |
+| `metadata` | [`?GenericMetadata`](../../doc/models/generic-metadata.md) | Optional | A free-form dictionary for custom metadata (for example `order_id`). Reserved keys: `univapay-name` (consumer name) and `univapay-phone-number` (consumer phone number), passed to payment processors that require them (e.g., konbini, bank transfer). Values that look like numbers may be returned as numbers, even when sent as strings, so read every value as `GenericMetadataValue`. | getMetadata(): ?GenericMetadata | setMetadata(?GenericMetadata metadata): void |
 | `status` | [`?string(SubscriptionUpdateStatus)`](../../doc/models/subscription-update-status.md) | Optional | Update the subscription status.  `suspended`: Pause the subscription.  `unpaid`: Resume a suspended subscription. | getStatus(): ?string | setStatus(?string status): void |
 | `scheduleSettings` | [`?SubscriptionUpdateScheduleSettings`](../../doc/models/subscription-update-schedule-settings.md) | Optional | Schedule settings that can be updated on a subscription. | getScheduleSettings(): ?SubscriptionUpdateScheduleSettings | setScheduleSettings(?SubscriptionUpdateScheduleSettings scheduleSettings): void |
 | `nextPayment` | [`?SubscriptionUpdateNextPayment`](../../doc/models/subscription-update-next-payment.md) | Optional | Fields that can be updated on the next scheduled payment. | getNextPayment(): ?SubscriptionUpdateNextPayment | setNextPayment(?SubscriptionUpdateNextPayment nextPayment): void |
@@ -40,7 +40,9 @@ $subscriptionUpdateRequest = SubscriptionUpdateRequestBuilder::init()
     ->transactionTokenId('11ef3362-3700-c54a-9baa-6f7e6527c9d9')
     ->metadata(
         GenericMetadataBuilder::init()
-            ->orderId('12345')
+            ->orderId(
+                '12345'
+            )
             ->build()
     )
     ->scheduleSettings(

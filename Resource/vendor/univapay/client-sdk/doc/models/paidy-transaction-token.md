@@ -1,7 +1,7 @@
 
 # Paidy Transaction Token
 
-Stored transaction token resource for a `paidy` payment type.
+Stored transaction token resource for a `paidy` payment type. Created through the hosted widget only; it cannot be created via `POST /tokens`.
 
 *This model accepts additional fields of type array.*
 

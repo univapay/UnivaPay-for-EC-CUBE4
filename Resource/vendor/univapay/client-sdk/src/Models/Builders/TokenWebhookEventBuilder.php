@@ -40,13 +40,22 @@ class TokenWebhookEventBuilder
     /**
      * Initializes a new Token Webhook Event Builder object.
      *
-     * @param string $id
      * @param string $event
-     * @param \DateTime $createdOn
      */
-    public static function init(string $id, string $event, \DateTime $createdOn): self
+    public static function init(string $event): self
     {
-        return new self(new TokenWebhookEvent($id, $event, $createdOn));
+        return new self(new TokenWebhookEvent($event));
+    }
+
+    /**
+     * Sets id field.
+     *
+     * @param string|null $value
+     */
+    public function id(?string $value): self
+    {
+        $this->instance->setId($value);
+        return $this;
     }
 
     /**
@@ -57,6 +66,17 @@ class TokenWebhookEventBuilder
     public function data($value): self
     {
         $this->instance->setData($value);
+        return $this;
+    }
+
+    /**
+     * Sets created on field.
+     *
+     * @param \DateTime|null $value
+     */
+    public function createdOn(?\DateTime $value): self
+    {
+        $this->instance->setCreatedOn($value);
         return $this;
     }
 

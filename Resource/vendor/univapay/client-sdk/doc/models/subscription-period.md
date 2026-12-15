@@ -15,6 +15,7 @@ Subscription Period schema.
 | `WEEKLY` |
 | `BIWEEKLY` |
 | `MONTHLY` |
+| `BIMONTHLY` |
 | `QUARTERLY` |
 | `SEMIANNUALLY` |
 | `ANNUALLY` |
@@ -24,6 +25,6 @@ Subscription Period schema.
 ```php
 use UnivaPay\Models\SubscriptionPeriod;
 
-$subscriptionPeriod = SubscriptionPeriod::ANNUALLY;
+$subscriptionPeriod = SubscriptionPeriod::DAILY;
 ```
 
