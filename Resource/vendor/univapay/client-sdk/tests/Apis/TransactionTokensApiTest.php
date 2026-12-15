@@ -234,10 +234,9 @@ class TransactionTokensApiTest extends BaseTestController
         $id = 'c4e87129-cad4-47fb-8ded-b4c0a4ae0dd4';
         $idempotencyKey = 'f64be872-353d-4c3c-84cb-3dc617fe89f7';
         $body = TestParam::object(
-            '{"email":"test.update@test.com","data":{"cardholder":"TARO YAMADA","card_number":"' .
-            '4000020000000000","exp_month":12,"exp_year":2099,"cvv":"123","line1":"11111","line2' .
-            '":"222","state":"Tokyo","city":"テスト区一丁目","country":"JP","zip":"1234567","phone_numb' .
-            'er":{"country_code":"81","local_number":"08000000000"}}}',
+            '{"email":"test.update@test.com","data":{"cardholder":"TARO YAMADA","cvv":"123","li' .
+            'ne1":"11111","line2":"222","state":"Tokyo","city":"テスト区一丁目","country":"JP","zip":"1' .
+            '234567","phone_number":{"country_code":"81","local_number":"08000000000"}}}',
             Models\TransactionTokenUpdateRequest::class
         );
 
@@ -285,89 +284,6 @@ class TransactionTokensApiTest extends BaseTestController
 
         // Assert result with expected response
         $this->newTestCase(null)->expectStatus(204)->assert();
-    }
-
-    public function testEnableTokenThreeDs()
-    {
-        // Parameters for the API call
-        $storeId = '0cab399b-5621-425b-993b-f8507eba1e78';
-        $id = 'c4e87129-cad4-47fb-8ded-b4c0a4ae0dd4';
-        $idempotencyKey = 'f64be872-353d-4c3c-84cb-3dc617fe89f7';
-        $body = TestParam::object(
-            '{"redirect_endpoint":"https://univapay.com/3ds-redirect"}',
-            Models\EnableTokenThreeDsRequest::class
-        );
-
-        // Perform API call
-        $result = self::$controller->enableTokenThreeDs($storeId, $id, $idempotencyKey, $body)->getResult();
-
-        $headers = [];
-        $headers['Content-Type'] = ['application/json', true];
-
-        // Assert result with expected response
-        $this->newTestCase($result)
-            ->expectStatus(200)
-            ->allowExtraHeaders()
-            ->expectHeaders($headers)
-            ->bodyMatcher(KeysBodyMatcher::init(TestParam::object(
-                '{"id":"11f11e85-e9e9-b198-b990-c3a715943241","store_id":"11f0e274-1e3b-4752-95' .
-                '13-33d3e07ede13","email":"test@test.com","payment_type":"card","active":true,"m' .
-                'ode":"live","type":"recurring","usage_limit":null,"confirmed":null,"metadata":{' .
-                '"univapay-link-id":"11f11e85-1b45-dace-bf3d-cbcae52f65fc","univapay-name":"test' .
-                '","univapay-phone-number":"+81 08012341234","items":["productName: Cherry Ice S' .
-                'andwich, price: 3080, quantity: 1","productName: Shipping, price: 200, quantity' .
-                ': 1"],"order_no":1,"note":null},"created_on":"2026-03-13T02:39:52.908468Z","upd' .
-                'ated_on":"2026-03-13T02:39:52.908468Z","last_used_on":null,"data":{"card":{"car' .
-                'dholder":"TEST TEST","exp_month":9,"exp_year":2026,"card_bin":"424242","last_fo' .
-                'ur":"424242","brand":"visa","card_type":"credit","country":"JP","category":"sta' .
-                'ndard","issuer":"issuer","sub_brand":"none"},"billing":{"line1":null,"line2":nu' .
-                'll,"state":null,"city":null,"country":null,"zip":null,"phone_number":{"country_' .
-                'code":81,"local_number":"08012341234"}},"cvv_authorize":{"enabled":false,"statu' .
-                's":null,"charge_id":null,"credentials_id":null,"currency":null},"cvv_authorize_' .
-                'check":{"status":null,"charge_id":null,"date":null},"three_ds":{"enabled":true,' .
-                '"status":"pending","redirect_endpoint":"https://univapay.com/redirect/index.htm' .
-                'l","error":null,"exempted":false}}}'
-            )))
-            ->assert();
-    }
-
-    public function testDisableTokenThreeDs()
-    {
-        // Parameters for the API call
-        $storeId = '0cab399b-5621-425b-993b-f8507eba1e78';
-        $id = 'c4e87129-cad4-47fb-8ded-b4c0a4ae0dd4';
-
-        // Perform API call
-        $result = self::$controller->disableTokenThreeDs($storeId, $id)->getResult();
-
-        $headers = [];
-        $headers['Content-Type'] = ['application/json', true];
-
-        // Assert result with expected response
-        $this->newTestCase($result)
-            ->expectStatus(200)
-            ->allowExtraHeaders()
-            ->expectHeaders($headers)
-            ->bodyMatcher(KeysBodyMatcher::init(TestParam::object(
-                '{"id":"11f11e85-e9e9-b198-b990-c3a715943241","store_id":"11f0e274-1e3b-4752-95' .
-                '13-33d3e07ede13","email":"test@test.com","payment_type":"card","active":true,"m' .
-                'ode":"live","type":"recurring","usage_limit":null,"confirmed":null,"metadata":{' .
-                '"univapay-link-id":"11f11e85-1b45-dace-bf3d-cbcae52f65fc","univapay-name":"test' .
-                '","univapay-phone-number":"+81 08012341234","items":["productName: Cherry Ice S' .
-                'andwich, price: 3080, quantity: 1","productName: Shipping, price: 200, quantity' .
-                ': 1"],"order_no":1,"note":null},"created_on":"2026-03-13T02:39:52.908468Z","upd' .
-                'ated_on":"2026-03-13T02:39:52.908468Z","last_used_on":null,"data":{"card":{"car' .
-                'dholder":"TEST TEST","exp_month":9,"exp_year":2026,"card_bin":"424242","last_fo' .
-                'ur":"424242","brand":"visa","card_type":"credit","country":"JP","category":"sta' .
-                'ndard","issuer":"issuer","sub_brand":"none"},"billing":{"line1":null,"line2":nu' .
-                'll,"state":null,"city":null,"country":null,"zip":null,"phone_number":{"country_' .
-                'code":81,"local_number":"08012341234"}},"cvv_authorize":{"enabled":false,"statu' .
-                's":null,"charge_id":null,"credentials_id":null,"currency":null},"cvv_authorize_' .
-                'check":{"status":null,"charge_id":null,"date":null},"three_ds":{"enabled":true,' .
-                '"status":"pending","redirect_endpoint":"https://univapay.com/redirect/index.htm' .
-                'l","error":null,"exempted":false}}}'
-            )))
-            ->assert();
     }
 
     public function testGetTokenThreeDsIssuerToken()

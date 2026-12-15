@@ -40,11 +40,6 @@ class WebhookTrigger
     public const TOKEN_CVV_AUTH_UPDATED = 'token_cvv_auth_updated';
 
     /**
-     * `token_cvv_auth_check_updated` event.
-     */
-    public const TOKEN_CVV_AUTH_CHECK_UPDATED = 'token_cvv_auth_check_updated';
-
-    /**
      * `token_replaced` event.
      */
     public const TOKEN_REPLACED = 'token_replaced';
@@ -68,11 +63,6 @@ class WebhookTrigger
      * `cancel_finished` event.
      */
     public const CANCEL_FINISHED = 'cancel_finished';
-
-    /**
-     * `customs_declaration_finished` event.
-     */
-    public const CUSTOMS_DECLARATION_FINISHED = 'customs_declaration_finished';
 
     /**
      * `recurring_token_deleted` event.
@@ -119,13 +109,11 @@ class WebhookTrigger
         self::TOKEN_UPDATED,
         self::TOKEN_THREE_D_S_UPDATED,
         self::TOKEN_CVV_AUTH_UPDATED,
-        self::TOKEN_CVV_AUTH_CHECK_UPDATED,
         self::TOKEN_REPLACED,
         self::CHARGE_UPDATED,
         self::CHARGE_FINISHED,
         self::REFUND_FINISHED,
         self::CANCEL_FINISHED,
-        self::CUSTOMS_DECLARATION_FINISHED,
         self::RECURRING_TOKEN_DELETED,
         self::BANK_TRANSFER_STATUS_UPDATED,
         self::SUBSCRIPTION_CREATED,

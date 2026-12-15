@@ -35,9 +35,8 @@ class SubscriptionThreeDs implements \JsonSerializable
 
     /**
      * Returns Mode.
-     * 3-D Secure authentication mode applied to the subscription's payments. `if_available` enforces 3DS
-     * only if credentials are available for the recurring token and it has not already completed 3DS.
-     * `provided` indicates externally supplied MPI authentication data was used.
+     * 3-D Secure authentication mode applied to the subscription's payments. `provided` indicates
+     * externally supplied MPI authentication data was used.
      */
     public function getMode(): ?string
     {
@@ -49,9 +48,8 @@ class SubscriptionThreeDs implements \JsonSerializable
 
     /**
      * Sets Mode.
-     * 3-D Secure authentication mode applied to the subscription's payments. `if_available` enforces 3DS
-     * only if credentials are available for the recurring token and it has not already completed 3DS.
-     * `provided` indicates externally supplied MPI authentication data was used.
+     * 3-D Secure authentication mode applied to the subscription's payments. `provided` indicates
+     * externally supplied MPI authentication data was used.
      *
      * @maps mode
      * @factory \UnivaPay\Models\SubscriptionThreeDsMode::checkValue
@@ -63,9 +61,8 @@ class SubscriptionThreeDs implements \JsonSerializable
 
     /**
      * Unsets Mode.
-     * 3-D Secure authentication mode applied to the subscription's payments. `if_available` enforces 3DS
-     * only if credentials are available for the recurring token and it has not already completed 3DS.
-     * `provided` indicates externally supplied MPI authentication data was used.
+     * 3-D Secure authentication mode applied to the subscription's payments. `provided` indicates
+     * externally supplied MPI authentication data was used.
      */
     public function unsetMode(): void
     {

@@ -63,17 +63,6 @@ class TokenCreateBankTransferDataBuilder
     }
 
     /**
-     * Sets name field.
-     *
-     * @param string|null $value
-     */
-    public function name(?string $value): self
-    {
-        $this->instance->setName($value);
-        return $this;
-    }
-
-    /**
      * Add an additional property to this model.
      *
      * @param string $name Name of property.

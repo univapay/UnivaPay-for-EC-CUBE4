@@ -15,7 +15,7 @@ Installment plan applied to the subscription, as returned by the API. Covers bot
 |  --- | --- | --- | --- | --- | --- |
 | `planType` | [`?string(CombinedPlanType)`](../../doc/models/combined-plan-type.md) | Optional | Plan type selector. | getPlanType(): ?string | setPlanType(?string planType): void |
 | `fixedCycles` | [`?int(CombinedInstallmentFixedCycles)`](../../doc/models/combined-installment-fixed-cycles.md) | Optional | Number of installment cycles. Present when plan_type is fixed_cycles. | getFixedCycles(): ?int | setFixedCycles(?int fixedCycles): void |
-| `fixedCyclesAmount` | `?int` | Optional | Total target amount for the fixed_cycle_amount plan type, in the smallest currency unit. Present when plan_type is fixed_cycle_amount. Note the plural `fixed_cycles_amount` key differs from `subscription_plan`'s singular `fixed_cycle_amount`. | getFixedCyclesAmount(): ?int | setFixedCyclesAmount(?int fixedCyclesAmount): void |
+| `fixedCyclesAmount` | `?int` | Optional | Amount charged in each cycle for the fixed_cycle_amount plan type, in the smallest currency unit. Present when plan_type is fixed_cycle_amount. Note the plural `fixed_cycles_amount` key differs from `subscription_plan`'s singular `fixed_cycle_amount`. | getFixedCyclesAmount(): ?int | setFixedCyclesAmount(?int fixedCyclesAmount): void |
 | `additionalProperties` | `array<string, array>` | Optional | - | findAdditionalProperty(string key): array | additionalProperty(string key, array value): void |
 
 ## Example

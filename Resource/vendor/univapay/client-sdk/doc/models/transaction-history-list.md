@@ -31,7 +31,6 @@ use UnivaPay\Utils\DateTimeHelper;
 use UnivaPay\Models\TransactionHistoryMode;
 use UnivaPay\Models\TransactionHistoryPaymentType;
 use UnivaPay\Models\Builders\TransactionHistoryUserDataBuilder;
-use UnivaPay\Models\TransactionHistoryServiceProvider;
 use UnivaPay\Models\Builders\TransactionHistoryRefundBuilder;
 use UnivaPay\Models\TransactionHistoryRefundStatus;
 use UnivaPay\Models\TransactionHistoryRefundReason;
@@ -78,7 +77,7 @@ $transactionHistoryList = TransactionHistoryListBuilder::init()
                         ->customerName('customer_name8')
                         ->brand('visa')
                         ->gateway('test')
-                        ->serviceProvider(TransactionHistoryServiceProvider::CREDIT)
+                        ->serviceProvider('credit')
                         ->refunds(
                             [
                                 TransactionHistoryRefundBuilder::init()

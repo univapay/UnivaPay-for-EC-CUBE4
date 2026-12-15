@@ -34,11 +34,6 @@ class TokenCreateBankTransferData implements \JsonSerializable
     private $expirationTimeShift;
 
     /**
-     * @var string|null
-     */
-    private $name;
-
-    /**
      * @param string $brand
      */
     public function __construct(string $brand)
@@ -110,26 +105,6 @@ class TokenCreateBankTransferData implements \JsonSerializable
     }
 
     /**
-     * Returns Name.
-     * The name of the customer initiating the transfer.
-     */
-    public function getName(): ?string
-    {
-        return $this->name;
-    }
-
-    /**
-     * Sets Name.
-     * The name of the customer initiating the transfer.
-     *
-     * @maps name
-     */
-    public function setName(?string $name): void
-    {
-        $this->name = $name;
-    }
-
-    /**
      * Converts the TokenCreateBankTransferData object to a human-readable string representation.
      *
      * @return string The string representation of the TokenCreateBankTransferData object.
@@ -142,13 +117,12 @@ class TokenCreateBankTransferData implements \JsonSerializable
                 'brand' => $this->brand,
                 'expirationPeriod' => $this->expirationPeriod,
                 'expirationTimeShift' => $this->expirationTimeShift,
-                'name' => $this->name,
                 'additionalProperties' => $this->additionalProperties
             ]
         );
     }
 
-    protected $propertyNames = ['brand', 'expiration_period', 'expiration_time_shift', 'name'];
+    protected $propertyNames = ['brand', 'expiration_period', 'expiration_time_shift'];
 
     private $additionalProperties = [];
 
@@ -202,9 +176,6 @@ class TokenCreateBankTransferData implements \JsonSerializable
         }
         if (isset($this->expirationTimeShift)) {
             $json['expiration_time_shift'] = $this->expirationTimeShift;
-        }
-        if (isset($this->name)) {
-            $json['name']                  = $this->name;
         }
         $json = array_merge($json, $this->additionalProperties);
 

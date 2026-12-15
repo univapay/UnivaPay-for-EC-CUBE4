@@ -91,8 +91,8 @@ class SubscriptionInstallmentPlanResponse implements \JsonSerializable
 
     /**
      * Returns Fixed Cycles Amount.
-     * Total target amount for the fixed_cycle_amount plan type, in the smallest currency unit. Present
-     * when plan_type is fixed_cycle_amount. Note the plural `fixed_cycles_amount` key differs from
+     * Amount charged in each cycle for the fixed_cycle_amount plan type, in the smallest currency unit.
+     * Present when plan_type is fixed_cycle_amount. Note the plural `fixed_cycles_amount` key differs from
      * `subscription_plan`'s singular `fixed_cycle_amount`.
      */
     public function getFixedCyclesAmount(): ?int
@@ -105,8 +105,8 @@ class SubscriptionInstallmentPlanResponse implements \JsonSerializable
 
     /**
      * Sets Fixed Cycles Amount.
-     * Total target amount for the fixed_cycle_amount plan type, in the smallest currency unit. Present
-     * when plan_type is fixed_cycle_amount. Note the plural `fixed_cycles_amount` key differs from
+     * Amount charged in each cycle for the fixed_cycle_amount plan type, in the smallest currency unit.
+     * Present when plan_type is fixed_cycle_amount. Note the plural `fixed_cycles_amount` key differs from
      * `subscription_plan`'s singular `fixed_cycle_amount`.
      *
      * @maps fixed_cycles_amount
@@ -118,8 +118,8 @@ class SubscriptionInstallmentPlanResponse implements \JsonSerializable
 
     /**
      * Unsets Fixed Cycles Amount.
-     * Total target amount for the fixed_cycle_amount plan type, in the smallest currency unit. Present
-     * when plan_type is fixed_cycle_amount. Note the plural `fixed_cycles_amount` key differs from
+     * Amount charged in each cycle for the fixed_cycle_amount plan type, in the smallest currency unit.
+     * Present when plan_type is fixed_cycle_amount. Note the plural `fixed_cycles_amount` key differs from
      * `subscription_plan`'s singular `fixed_cycle_amount`.
      */
     public function unsetFixedCyclesAmount(): void

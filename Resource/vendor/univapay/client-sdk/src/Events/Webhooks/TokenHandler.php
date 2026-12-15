@@ -35,8 +35,7 @@ class TokenHandler
                 $payload,
                 'oneOf{event2}(TokenWebhookEvent{tokenCreated},TokenWebhookEvent{tokenUpdated},' .
                 'TokenWebhookEvent{tokenThreeDsUpdated},TokenWebhookEvent{tokenCvvAuthUpdated},T' .
-                'okenWebhookEvent{tokenCvvAuthCheckUpdated},TokenWebhookEvent{tokenReplaced},Tok' .
-                'enWebhookEvent{recurringTokenDeleted})'
+                'okenWebhookEvent{tokenReplaced},TokenWebhookEvent{recurringTokenDeleted})'
             );
         } catch (Exception $_) {
             return UnknownEvent::init($payload);

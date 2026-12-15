@@ -16,8 +16,7 @@ use stdClass;
 
 /**
  * Event type discriminator — `token_created`, `token_updated`, `token_three_ds_updated`,
- * `token_cvv_auth_updated`, `token_cvv_auth_check_updated`, `token_replaced`, or
- * `recurring_token_deleted`.
+ * `token_cvv_auth_updated`, `token_replaced`, or `recurring_token_deleted`.
  */
 class TokenEvent
 {
@@ -42,11 +41,6 @@ class TokenEvent
     public const TOKEN_CVV_AUTH_UPDATED = 'token_cvv_auth_updated';
 
     /**
-     * `token_cvv_auth_check_updated` event.
-     */
-    public const TOKEN_CVV_AUTH_CHECK_UPDATED = 'token_cvv_auth_check_updated';
-
-    /**
      * `token_replaced` event.
      */
     public const TOKEN_REPLACED = 'token_replaced';
@@ -61,7 +55,6 @@ class TokenEvent
         self::TOKEN_UPDATED,
         self::TOKEN_THREE_D_S_UPDATED,
         self::TOKEN_CVV_AUTH_UPDATED,
-        self::TOKEN_CVV_AUTH_CHECK_UPDATED,
         self::TOKEN_REPLACED,
         self::RECURRING_TOKEN_DELETED
     ];

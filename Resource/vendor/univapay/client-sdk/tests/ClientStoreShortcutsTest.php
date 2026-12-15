@@ -63,10 +63,7 @@ use UnivaPay\Http\ApiResponse;
 use UnivaPay\Models\CancelCreateRequest;
 use UnivaPay\Models\ChargeCaptureRequest;
 use UnivaPay\Models\ChargeUpdateRequest;
-use UnivaPay\Models\CustomsDeclarationCreateRequest;
 use UnivaPay\Models\CreateCustomerIdRequest;
-use UnivaPay\Models\CustomsDeclarationPatchRequest;
-use UnivaPay\Models\EnableTokenThreeDsRequest;
 use UnivaPay\Models\TransactionTokenUpdateRequest;
 use UnivaPay\Models\WebhookCreateRequest;
 use UnivaPay\Models\WebhookUpdateRequest;
@@ -92,7 +89,6 @@ class ClientStoreShortcutsTest extends TestCase
     private const SUBSCRIPTION_ID = '11ec8e24-f3c2-9d51-ae43-406f1f9d2c44';
     private const PAYMENT_ID = '11ec8e24-04d3-ae62-bf54-5170209e3d55';
     private const TRANSACTION_TOKEN_ID = '11ec8e24-15e4-bf73-c065-628131af4e66';
-    private const CUSTOMS_ID = '11ec8e24-26f5-c084-d176-739242b05f77';
     private const LAST_FOUR = '4242';
     private const TOKEN_ID = '11ec8e24-3706-d195-e287-84a353c16088';
     private const WEBHOOK_ID = '11ec8e24-4817-e2a6-f398-95b464d27199';
@@ -207,15 +203,7 @@ class ClientStoreShortcutsTest extends TestCase
         $suspendBody = new SubscriptionSuspendRequest();
         $chargePatch = new ChargeUpdateRequest();
         $captureBody = new ChargeCaptureRequest();
-        $customsBody = new CustomsDeclarationCreateRequest(
-            'CN',
-            'merchant-customs-1',
-            'certificate-1',
-            'certificate-name'
-        );
-        $customsPatch = new CustomsDeclarationPatchRequest('merchant-customs-2');
         $tokenUpdate = new TransactionTokenUpdateRequest();
-        $enableThreeDs = new EnableTokenThreeDsRequest();
         $webhookCreate = new WebhookCreateRequest([], 'https://example.test/hook');
         $webhookUpdate = new WebhookUpdateRequest();
         $customerIdBody = new CreateCustomerIdRequest('customer-1');
@@ -359,18 +347,6 @@ class ClientStoreShortcutsTest extends TestCase
                 'listBankTransferLedgers',
                 [self::CHARGE_ID],
                 [self::STORE_ID, self::CHARGE_ID]],
-            ['createCustomsDeclaration', ChargesApi::class, 'charges',
-                'createCustomsDeclaration',
-                [self::CHARGE_ID, $customsBody, self::IDEMPOTENCY_KEY],
-                [self::STORE_ID, self::CHARGE_ID, $customsBody, self::IDEMPOTENCY_KEY]],
-            ['getCustomsDeclaration', ChargesApi::class, 'charges', 'getCustomsDeclaration',
-                [self::CHARGE_ID, self::CUSTOMS_ID, true],
-                [self::STORE_ID, self::CHARGE_ID, self::CUSTOMS_ID, true]],
-            ['patchCustomsDeclaration', ChargesApi::class, 'charges',
-                'patchCustomsDeclaration',
-                [self::CHARGE_ID, self::CUSTOMS_ID, $customsPatch, self::IDEMPOTENCY_KEY],
-                [self::STORE_ID, self::CHARGE_ID, self::CUSTOMS_ID, $customsPatch,
-                    self::IDEMPOTENCY_KEY]],
 
             ['listStoreTransactionTokens', TransactionTokensApi::class, 'transactionTokens', 'listStoreTransactionTokens',
                 [self::SEARCH, null, null, null, null, self::LIMIT, self::CURSOR, self::DIRECTION],
@@ -382,12 +358,6 @@ class ClientStoreShortcutsTest extends TestCase
                 [self::TOKEN_ID, self::IDEMPOTENCY_KEY, $tokenUpdate],
                 [self::STORE_ID, self::TOKEN_ID, self::IDEMPOTENCY_KEY, $tokenUpdate]],
             ['deleteTransactionToken', TransactionTokensApi::class, 'transactionTokens', 'deleteTransactionToken',
-                [self::TOKEN_ID],
-                [self::STORE_ID, self::TOKEN_ID]],
-            ['enableTokenThreeDs', TransactionTokensApi::class, 'transactionTokens', 'enableTokenThreeDs',
-                [self::TOKEN_ID, self::IDEMPOTENCY_KEY, $enableThreeDs],
-                [self::STORE_ID, self::TOKEN_ID, self::IDEMPOTENCY_KEY, $enableThreeDs]],
-            ['disableTokenThreeDs', TransactionTokensApi::class, 'transactionTokens', 'disableTokenThreeDs',
                 [self::TOKEN_ID],
                 [self::STORE_ID, self::TOKEN_ID]],
             ['getTokenThreeDsIssuerToken', TransactionTokensApi::class, 'transactionTokens', 'getTokenThreeDsIssuerToken',
@@ -434,7 +404,7 @@ class ClientStoreShortcutsTest extends TestCase
     {
         // Keyed by label, so a duplicated row would collapse rather than
         // silently halve another shortcut's coverage.
-        $this->assertCount(50, self::shortcuts());
+        $this->assertCount(45, self::shortcuts());
     }
 
     // ── The delegation: ids taken from the token ─────────────────────────────

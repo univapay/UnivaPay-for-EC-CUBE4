@@ -31,21 +31,6 @@ class TransactionTokenUpdateRequestData implements \JsonSerializable
     /**
      * @var string|null
      */
-    private $cardNumber;
-
-    /**
-     * @var int|null
-     */
-    private $expMonth;
-
-    /**
-     * @var int|null
-     */
-    private $expYear;
-
-    /**
-     * @var string|null
-     */
     private $line1;
 
     /**
@@ -116,66 +101,6 @@ class TransactionTokenUpdateRequestData implements \JsonSerializable
     public function setCardholder(?string $cardholder): void
     {
         $this->cardholder = $cardholder;
-    }
-
-    /**
-     * Returns Card Number.
-     * Card number.
-     */
-    public function getCardNumber(): ?string
-    {
-        return $this->cardNumber;
-    }
-
-    /**
-     * Sets Card Number.
-     * Card number.
-     *
-     * @maps card_number
-     */
-    public function setCardNumber(?string $cardNumber): void
-    {
-        $this->cardNumber = $cardNumber;
-    }
-
-    /**
-     * Returns Exp Month.
-     * Card expiration month.
-     */
-    public function getExpMonth(): ?int
-    {
-        return $this->expMonth;
-    }
-
-    /**
-     * Sets Exp Month.
-     * Card expiration month.
-     *
-     * @maps exp_month
-     */
-    public function setExpMonth(?int $expMonth): void
-    {
-        $this->expMonth = $expMonth;
-    }
-
-    /**
-     * Returns Exp Year.
-     * Card expiration year.
-     */
-    public function getExpYear(): ?int
-    {
-        return $this->expYear;
-    }
-
-    /**
-     * Sets Exp Year.
-     * Card expiration year.
-     *
-     * @maps exp_year
-     */
-    public function setExpYear(?int $expYear): void
-    {
-        $this->expYear = $expYear;
     }
 
     /**
@@ -330,9 +255,6 @@ class TransactionTokenUpdateRequestData implements \JsonSerializable
             [
                 'cvv' => $this->cvv,
                 'cardholder' => $this->cardholder,
-                'cardNumber' => $this->cardNumber,
-                'expMonth' => $this->expMonth,
-                'expYear' => $this->expYear,
                 'line1' => $this->line1,
                 'line2' => $this->line2,
                 'state' => $this->state,
@@ -348,9 +270,6 @@ class TransactionTokenUpdateRequestData implements \JsonSerializable
     protected $propertyNames = [
         'cvv',
         'cardholder',
-        'card_number',
-        'exp_month',
-        'exp_year',
         'line1',
         'line2',
         'state',
@@ -411,15 +330,6 @@ class TransactionTokenUpdateRequestData implements \JsonSerializable
         }
         if (isset($this->cardholder)) {
             $json['cardholder']   = $this->cardholder;
-        }
-        if (isset($this->cardNumber)) {
-            $json['card_number']  = $this->cardNumber;
-        }
-        if (isset($this->expMonth)) {
-            $json['exp_month']    = $this->expMonth;
-        }
-        if (isset($this->expYear)) {
-            $json['exp_year']     = $this->expYear;
         }
         if (isset($this->line1)) {
             $json['line1']        = $this->line1;

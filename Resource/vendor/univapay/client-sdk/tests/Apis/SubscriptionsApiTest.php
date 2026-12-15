@@ -109,25 +109,25 @@ class SubscriptionsApiTest extends BaseTestController
                 'te":"2024-07-26","user_data":{"type":"charge","cardholder_name":"taro yamada","' .
                 'email":"taro@test.com","brand":"visa"}},{"id":"11ef3411-bbbb-4cde-9f20-2b3c4d5e' .
                 '6f71","store_id":"22af6520-d53e-764d-9d4e-ef01b66fa6d1","transaction_token_id":' .
-                '"11ef3414-eeee-4f01-c253-5e6f80919204","amount":3000,"currency":"JPY","amount_f' .
-                'ormatted":3000,"status":"current","mode":"live","created_on":"2024-07-11T09:20:' .
-                '00.627023Z","three_ds":{"mode":"normal","redirect_endpoint":null,"redirect_id":' .
+                '"11ef3414-eeee-4f01-c253-5e6f80919204","amount":30000,"currency":"JPY","amount_' .
+                'formatted":30000,"status":"current","mode":"live","created_on":"2024-07-11T09:2' .
+                '0:00.627023Z","three_ds":{"mode":"normal","redirect_endpoint":null,"redirect_id' .
+                '":null},"schedule_settings":{"zone_id":"Asia/Tokyo","retry_interval":"P7D","ter' .
+                'mination_mode":"immediate"},"installment_plan":{"plan_type":"fixed_cycle_amount' .
+                '","fixed_cycles":null,"fixed_cycles_amount":3000},"merchant_name":"管理画面ガイド","st' .
+                'ore_name":"管理画面ガイド_Online店舗","payment_type":"card","next_payment_date":"2024-08' .
+                '-10","user_data":{"type":"charge","cardholder_name":"hanako suzuki","email":"ha' .
+                'nako@test.com","brand":"mastercard"}},{"id":"11ef3412-cccc-4def-a031-3c4d5e6f80' .
+                '82","store_id":"33af7631-e64f-875e-ae5f-f012c77fb7e2","transaction_token_id":"1' .
+                '1ef3415-ffff-4012-d364-6f8091920315","amount":9800,"currency":"JPY","amount_for' .
+                'matted":9800,"status":"suspended","mode":"live","created_on":"2024-08-15T13:05:' .
+                '22.627023Z","three_ds":{"mode":"normal","redirect_endpoint":null,"redirect_id":' .
                 'null},"schedule_settings":{"zone_id":"Asia/Tokyo","retry_interval":"P7D","termi' .
-                'nation_mode":"immediate"},"installment_plan":{"plan_type":"fixed_cycle_amount",' .
-                '"fixed_cycles":null,"fixed_cycles_amount":30000},"merchant_name":"管理画面ガイド","sto' .
-                're_name":"管理画面ガイド_Online店舗","payment_type":"card","next_payment_date":"2024-08-' .
-                '10","user_data":{"type":"charge","cardholder_name":"hanako suzuki","email":"han' .
-                'ako@test.com","brand":"mastercard"}},{"id":"11ef3412-cccc-4def-a031-3c4d5e6f808' .
-                '2","store_id":"33af7631-e64f-875e-ae5f-f012c77fb7e2","transaction_token_id":"11' .
-                'ef3415-ffff-4012-d364-6f8091920315","amount":9800,"currency":"JPY","amount_form' .
-                'atted":9800,"status":"suspended","mode":"live","created_on":"2024-08-15T13:05:2' .
-                '2.627023Z","three_ds":{"mode":"normal","redirect_endpoint":null,"redirect_id":n' .
-                'ull},"schedule_settings":{"zone_id":"Asia/Tokyo","retry_interval":"P7D","termin' .
-                'ation_mode":"on_next_payment"},"installment_plan":{"plan_type":"revolving","fix' .
-                'ed_cycles":null,"fixed_cycles_amount":null},"merchant_name":"管理画面ガイド","store_na' .
-                'me":"管理画面ガイド_Osaka店舗","payment_type":"card","next_payment_date":"2024-09-15","u' .
-                'ser_data":{"type":"charge","cardholder_name":"jiro tanaka","email":"jiro@test.c' .
-                'om","brand":"jcb"}}],"has_more":false,"total_hits":3}'
+                'nation_mode":"on_next_payment"},"installment_plan":{"plan_type":"revolving","fi' .
+                'xed_cycles":null,"fixed_cycles_amount":null},"merchant_name":"管理画面ガイド","store_n' .
+                'ame":"管理画面ガイド_Osaka店舗","payment_type":"card","next_payment_date":"2024-09-15","' .
+                'user_data":{"type":"charge","cardholder_name":"jiro tanaka","email":"jiro@test.' .
+                'com","brand":"jcb"}}],"has_more":false,"total_hits":3}'
             )))
             ->assert();
     }
@@ -428,7 +428,7 @@ class SubscriptionsApiTest extends BaseTestController
         $subscriptionId = '25d0fb2c-18ef-11e7-9dd3-db8fb7b820e7';
         $paymentId = '11e89a0a-8cee-d660-b984-3fcaaed46e7c';
         $body = TestParam::object(
-            '{"due_date":"2026-09-01","is_paid":false}',
+            '{"is_paid":false,"retry_interval":"P3D"}',
             Models\SubscriptionPatchPaymentRequest::class
         );
         $idempotencyKey = 'f64be872-353d-4c3c-84cb-3dc617fe89f7';

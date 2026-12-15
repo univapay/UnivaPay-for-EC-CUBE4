@@ -80,7 +80,7 @@ class TransactionTokenCreateRequestMetadata implements \JsonSerializable
 
     /**
      * Returns Univapay Name.
-     * Consumer name passed to payment processors that require it (e.g., konbini, bank transfer).
+     * Consumer name.
      */
     public function getUnivapayName(): ?string
     {
@@ -89,7 +89,7 @@ class TransactionTokenCreateRequestMetadata implements \JsonSerializable
 
     /**
      * Sets Univapay Name.
-     * Consumer name passed to payment processors that require it (e.g., konbini, bank transfer).
+     * Consumer name.
      *
      * @maps univapay-name
      */
@@ -100,7 +100,7 @@ class TransactionTokenCreateRequestMetadata implements \JsonSerializable
 
     /**
      * Returns Univapay Phone Number.
-     * Consumer phone number passed to payment processors that require it.
+     * Consumer phone number.
      */
     public function getUnivapayPhoneNumber(): ?string
     {
@@ -109,7 +109,7 @@ class TransactionTokenCreateRequestMetadata implements \JsonSerializable
 
     /**
      * Sets Univapay Phone Number.
-     * Consumer phone number passed to payment processors that require it.
+     * Consumer phone number.
      *
      * @maps univapay-phone-number
      */

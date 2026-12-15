@@ -12,7 +12,6 @@ namespace UnivaPay\Models;
 
 use stdClass;
 use UnivaPay\ApiHelper;
-use UnivaPay\Utils\DateTimeHelper;
 
 /**
  * Request body for updating a scheduled payment. All fields are optional. Omitted fields are left
@@ -20,11 +19,6 @@ use UnivaPay\Utils\DateTimeHelper;
  */
 class SubscriptionPatchPaymentRequest implements \JsonSerializable
 {
-    /**
-     * @var \DateTime|null
-     */
-    private $dueDate;
-
     /**
      * @var bool|null
      */
@@ -39,29 +33,6 @@ class SubscriptionPatchPaymentRequest implements \JsonSerializable
      * @var array
      */
     private $retryInterval = [];
-
-    /**
-     * Returns Due Date.
-     * New due date for this payment (YYYY-MM-DD).  Only available to merchants with permission to edit
-     * payment dates.
-     */
-    public function getDueDate(): ?\DateTime
-    {
-        return $this->dueDate;
-    }
-
-    /**
-     * Sets Due Date.
-     * New due date for this payment (YYYY-MM-DD).  Only available to merchants with permission to edit
-     * payment dates.
-     *
-     * @maps due_date
-     * @factory \UnivaPay\Utils\DateTimeHelper::fromSimpleDate
-     */
-    public function setDueDate(?\DateTime $dueDate): void
-    {
-        $this->dueDate = $dueDate;
-    }
 
     /**
      * Returns Is Paid.
@@ -166,7 +137,6 @@ class SubscriptionPatchPaymentRequest implements \JsonSerializable
         return ApiHelper::stringify(
             'SubscriptionPatchPaymentRequest',
             [
-                'dueDate' => $this->dueDate,
                 'isPaid' => $this->isPaid,
                 'terminateWithStatus' => $this->getTerminateWithStatus(),
                 'retryInterval' => $this->getRetryInterval(),
@@ -175,7 +145,7 @@ class SubscriptionPatchPaymentRequest implements \JsonSerializable
         );
     }
 
-    protected $propertyNames = ['due_date', 'is_paid', 'terminate_with_status', 'retry_interval'];
+    protected $propertyNames = ['is_paid', 'terminate_with_status', 'retry_interval'];
 
     private $additionalProperties = [];
 
@@ -223,9 +193,6 @@ class SubscriptionPatchPaymentRequest implements \JsonSerializable
     public function jsonSerialize(bool $asArrayWhenEmpty = false)
     {
         $json = [];
-        if (isset($this->dueDate)) {
-            $json['due_date']              = DateTimeHelper::toSimpleDate($this->dueDate);
-        }
         if (isset($this->isPaid)) {
             $json['is_paid']               = $this->isPaid;
         }

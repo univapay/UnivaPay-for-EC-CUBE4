@@ -62,39 +62,6 @@ class TransactionTokenUpdateRequestDataBuilder
     }
 
     /**
-     * Sets card number field.
-     *
-     * @param string|null $value
-     */
-    public function cardNumber(?string $value): self
-    {
-        $this->instance->setCardNumber($value);
-        return $this;
-    }
-
-    /**
-     * Sets exp month field.
-     *
-     * @param int|null $value
-     */
-    public function expMonth(?int $value): self
-    {
-        $this->instance->setExpMonth($value);
-        return $this;
-    }
-
-    /**
-     * Sets exp year field.
-     *
-     * @param int|null $value
-     */
-    public function expYear(?int $value): self
-    {
-        $this->instance->setExpYear($value);
-        return $this;
-    }
-
-    /**
      * Sets line 1 field.
      *
      * @param string|null $value

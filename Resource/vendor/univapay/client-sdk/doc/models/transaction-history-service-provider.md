@@ -19,14 +19,6 @@ The processor or service provider that handled the payment.
 | `ALIPAY` |
 | `WE_CHAT` |
 | `DOCOMO` |
-| `MERCARI` |
-| `AU` |
-| `RAKUTEN` |
-| `BARTONG` |
-| `JKOPAY` |
-| `GINKO_PAY` |
-| `AEON_PAY` |
-| `EROMNET` |
 | `TEST` |
 
 ## Example
@@ -34,6 +26,6 @@ The processor or service provider that handled the payment.
 ```php
 use UnivaPay\Models\TransactionHistoryServiceProvider;
 
-$transactionHistoryServiceProvider = TransactionHistoryServiceProvider::MERCARI;
+$transactionHistoryServiceProvider = TransactionHistoryServiceProvider::BANK_TRANSFER;
 ```
 

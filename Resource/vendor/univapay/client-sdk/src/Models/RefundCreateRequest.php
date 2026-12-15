@@ -57,7 +57,8 @@ class RefundCreateRequest implements \JsonSerializable
     /**
      * Returns Amount.
      * Amount to refund in the smallest currency unit. Must be greater than 0 and not exceed the charge's
-     * `charged_amount`. Partial refunds are supported for most payment methods.
+     * `charged_amount`. Partial refunds are supported only for Alipay, WeChat Pay, Paidy and d払い Online
+     * charges.
      */
     public function getAmount(): int
     {
@@ -67,7 +68,8 @@ class RefundCreateRequest implements \JsonSerializable
     /**
      * Sets Amount.
      * Amount to refund in the smallest currency unit. Must be greater than 0 and not exceed the charge's
-     * `charged_amount`. Partial refunds are supported for most payment methods.
+     * `charged_amount`. Partial refunds are supported only for Alipay, WeChat Pay, Paidy and d払い Online
+     * charges.
      *
      * @required
      * @maps amount
@@ -145,10 +147,8 @@ class RefundCreateRequest implements \JsonSerializable
 
     /**
      * Returns Metadata.
-     * A free-form dictionary for custom metadata (for example `order_id`). Reserved keys: `univapay-name`
-     * (consumer name) and `univapay-phone-number` (consumer phone number), passed to payment processors
-     * that require them (e.g., konbini, bank transfer). Values that look like numbers may be returned as
-     * numbers, even when sent as strings, so read every value as `GenericMetadataValue`.
+     * A free-form dictionary for custom metadata (for example `order_id`). Values that look like numbers
+     * may be returned as numbers, even when sent as strings, so read every value as `GenericMetadataValue`.
      */
     public function getMetadata(): ?GenericMetadata
     {
@@ -157,10 +157,8 @@ class RefundCreateRequest implements \JsonSerializable
 
     /**
      * Sets Metadata.
-     * A free-form dictionary for custom metadata (for example `order_id`). Reserved keys: `univapay-name`
-     * (consumer name) and `univapay-phone-number` (consumer phone number), passed to payment processors
-     * that require them (e.g., konbini, bank transfer). Values that look like numbers may be returned as
-     * numbers, even when sent as strings, so read every value as `GenericMetadataValue`.
+     * A free-form dictionary for custom metadata (for example `order_id`). Values that look like numbers
+     * may be returned as numbers, even when sent as strings, so read every value as `GenericMetadataValue`.
      *
      * @maps metadata
      */

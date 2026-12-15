@@ -118,7 +118,8 @@ class SubscriptionCreateRequest implements \JsonSerializable
 
     /**
      * Returns Amount.
-     * Amount to be charged in each cycle.
+     * Amount to be charged in each cycle. With a `subscription_plan` or `installment_plan`, the plan's
+     * total amount.
      */
     public function getAmount(): int
     {
@@ -127,7 +128,8 @@ class SubscriptionCreateRequest implements \JsonSerializable
 
     /**
      * Sets Amount.
-     * Amount to be charged in each cycle.
+     * Amount to be charged in each cycle. With a `subscription_plan` or `installment_plan`, the plan's
+     * total amount.
      *
      * @required
      * @maps amount
@@ -321,10 +323,8 @@ class SubscriptionCreateRequest implements \JsonSerializable
 
     /**
      * Returns Metadata.
-     * A free-form dictionary for custom metadata (for example `order_id`). Reserved keys: `univapay-name`
-     * (consumer name) and `univapay-phone-number` (consumer phone number), passed to payment processors
-     * that require them (e.g., konbini, bank transfer). Values that look like numbers may be returned as
-     * numbers, even when sent as strings, so read every value as `GenericMetadataValue`.
+     * A free-form dictionary for custom metadata (for example `order_id`). Values that look like numbers
+     * may be returned as numbers, even when sent as strings, so read every value as `GenericMetadataValue`.
      */
     public function getMetadata(): ?GenericMetadata
     {
@@ -333,10 +333,8 @@ class SubscriptionCreateRequest implements \JsonSerializable
 
     /**
      * Sets Metadata.
-     * A free-form dictionary for custom metadata (for example `order_id`). Reserved keys: `univapay-name`
-     * (consumer name) and `univapay-phone-number` (consumer phone number), passed to payment processors
-     * that require them (e.g., konbini, bank transfer). Values that look like numbers may be returned as
-     * numbers, even when sent as strings, so read every value as `GenericMetadataValue`.
+     * A free-form dictionary for custom metadata (for example `order_id`). Values that look like numbers
+     * may be returned as numbers, even when sent as strings, so read every value as `GenericMetadataValue`.
      *
      * @maps metadata
      */
@@ -350,7 +348,7 @@ class SubscriptionCreateRequest implements \JsonSerializable
      * Charge Create Request Three Ds schema. Either supply `mode` (and optionally `redirect_endpoint`) to
      * have Univapay run 3DS, or supply all six external-MPI fields (`authentication_value` through
      * `transaction_status`) when 3DS authentication was already completed outside of Univapay — in that
-     * case `mode` is set to `provided` automatically and must not be sent.
+     * case `mode` is set to `provided` automatically, overriding any `mode` sent with them.
      */
     public function getThreeDs(): ?ChargeCreateRequestThreeDs
     {
@@ -362,7 +360,7 @@ class SubscriptionCreateRequest implements \JsonSerializable
      * Charge Create Request Three Ds schema. Either supply `mode` (and optionally `redirect_endpoint`) to
      * have Univapay run 3DS, or supply all six external-MPI fields (`authentication_value` through
      * `transaction_status`) when 3DS authentication was already completed outside of Univapay — in that
-     * case `mode` is set to `provided` automatically and must not be sent.
+     * case `mode` is set to `provided` automatically, overriding any `mode` sent with them.
      *
      * @maps three_ds
      */

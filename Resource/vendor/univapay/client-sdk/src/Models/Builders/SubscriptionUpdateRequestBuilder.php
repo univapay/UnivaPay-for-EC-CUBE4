@@ -66,28 +66,6 @@ class SubscriptionUpdateRequestBuilder
     }
 
     /**
-     * Sets period field.
-     *
-     * @param string|null $value
-     */
-    public function period(?string $value): self
-    {
-        $this->instance->setPeriod($value);
-        return $this;
-    }
-
-    /**
-     * Sets cyclical period field.
-     *
-     * @param string|null $value
-     */
-    public function cyclicalPeriod(?string $value): self
-    {
-        $this->instance->setCyclicalPeriod($value);
-        return $this;
-    }
-
-    /**
      * Sets initial amount field.
      *
      * @param int|null $value

@@ -369,7 +369,7 @@ class MerchantWebhookCardConfiguration implements \JsonSerializable
 
     /**
      * Returns Fail on New Email.
-     * Rejects card charges from previously unseen customer email addresses.
+     * Rejects a card charge when the same card was previously used with a different email address.
      */
     public function getFailOnNewEmail(): ?bool
     {
@@ -381,7 +381,7 @@ class MerchantWebhookCardConfiguration implements \JsonSerializable
 
     /**
      * Sets Fail on New Email.
-     * Rejects card charges from previously unseen customer email addresses.
+     * Rejects a card charge when the same card was previously used with a different email address.
      *
      * @maps fail_on_new_email
      */
@@ -392,7 +392,7 @@ class MerchantWebhookCardConfiguration implements \JsonSerializable
 
     /**
      * Unsets Fail on New Email.
-     * Rejects card charges from previously unseen customer email addresses.
+     * Rejects a card charge when the same card was previously used with a different email address.
      */
     public function unsetFailOnNewEmail(): void
     {

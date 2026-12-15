@@ -35,22 +35,6 @@ class TransactionHistoryServiceProvider
 
     public const DOCOMO = 'docomo';
 
-    public const MERCARI = 'mercari';
-
-    public const AU = 'au';
-
-    public const RAKUTEN = 'rakuten';
-
-    public const BARTONG = 'bartong';
-
-    public const JKOPAY = 'jkopay';
-
-    public const GINKO_PAY = 'ginko_pay';
-
-    public const AEON_PAY = 'aeon_pay';
-
-    public const EROMNET = 'eromnet';
-
     public const TEST = 'test';
 
     private const _ALL_VALUES = [
@@ -62,14 +46,6 @@ class TransactionHistoryServiceProvider
         self::ALIPAY,
         self::WE_CHAT,
         self::DOCOMO,
-        self::MERCARI,
-        self::AU,
-        self::RAKUTEN,
-        self::BARTONG,
-        self::JKOPAY,
-        self::GINKO_PAY,
-        self::AEON_PAY,
-        self::EROMNET,
         self::TEST
     ];
 

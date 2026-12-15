@@ -43,7 +43,6 @@ class ApiHelper
         'tokenUpdated' => 'token_updated',
         'tokenThreeDsUpdated' => 'token_three_ds_updated',
         'tokenCvvAuthUpdated' => 'token_cvv_auth_updated',
-        'tokenCvvAuthCheckUpdated' => 'token_cvv_auth_check_updated',
         'tokenReplaced' => 'token_replaced',
         'recurringTokenDeleted' => 'recurring_token_deleted',
         'event2' => 'event',
@@ -59,9 +58,7 @@ class ApiHelper
         'subscriptionSuspended' => 'subscription_suspended',
         'event5' => 'event',
         'bankTransferStatusUpdated' => 'bank_transfer_status_updated',
-        'event6' => 'event',
-        'customsDeclarationFinished' => 'customs_declaration_finished',
-        'event7' => 'event'
+        'event6' => 'event'
     ];
 
     /**

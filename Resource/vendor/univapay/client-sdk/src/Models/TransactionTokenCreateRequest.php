@@ -50,14 +50,14 @@ class TransactionTokenCreateRequest implements \JsonSerializable
     private $metadata;
 
     /**
-     * @var TokenCreateCardData|TokenCreateKonbiniData|TokenCreateOnlineData|TokenCreateBankTransferData|TokenCreateQrScanData|TokenCreateQrMerchantData
+     * @var TokenCreateCardData|TokenCreateKonbiniData|TokenCreateOnlineData|TokenCreateBankTransferData
      */
     private $data;
 
     /**
      * @param string $paymentType
      * @param string $type
-     * @param TokenCreateCardData|TokenCreateKonbiniData|TokenCreateOnlineData|TokenCreateBankTransferData|TokenCreateQrScanData|TokenCreateQrMerchantData $data
+     * @param TokenCreateCardData|TokenCreateKonbiniData|TokenCreateOnlineData|TokenCreateBankTransferData $data
      */
     public function __construct(string $paymentType, string $type, $data)
     {
@@ -90,10 +90,9 @@ class TransactionTokenCreateRequest implements \JsonSerializable
 
     /**
      * Returns Type.
-     * Token type to create. The allowed values depend on `payment_type`: `card` and `konbini` accept all
-     * three types; `bank_transfer` accepts `one_time` and `recurring` only; `online`, `qr_scan` and
-     * `qr_merchant` accept `one_time` only. Any other combination is rejected with `INVALID_TOKEN_TYPE` on
-     * the `type` field.
+     * Token type to create. The allowed values depend on `payment_type`: `card` accepts all three types;
+     * `bank_transfer` accepts `one_time` and `recurring`; `konbini` and `online` accept `one_time`. Other
+     * combinations are rejected with `INVALID_TOKEN_TYPE` on the `type` field.
      */
     public function getType(): string
     {
@@ -102,10 +101,9 @@ class TransactionTokenCreateRequest implements \JsonSerializable
 
     /**
      * Sets Type.
-     * Token type to create. The allowed values depend on `payment_type`: `card` and `konbini` accept all
-     * three types; `bank_transfer` accepts `one_time` and `recurring` only; `online`, `qr_scan` and
-     * `qr_merchant` accept `one_time` only. Any other combination is rejected with `INVALID_TOKEN_TYPE` on
-     * the `type` field.
+     * Token type to create. The allowed values depend on `payment_type`: `card` accepts all three types;
+     * `bank_transfer` accepts `one_time` and `recurring`; `konbini` and `online` accept `one_time`. Other
+     * combinations are rejected with `INVALID_TOKEN_TYPE` on the `type` field.
      *
      * @required
      * @maps type
@@ -118,7 +116,7 @@ class TransactionTokenCreateRequest implements \JsonSerializable
 
     /**
      * Returns Email.
-     * Customer email address.
+     * Customer email address. Required when `payment_type` is `card`, `konbini` or `bank_transfer`.
      */
     public function getEmail(): ?string
     {
@@ -127,7 +125,7 @@ class TransactionTokenCreateRequest implements \JsonSerializable
 
     /**
      * Sets Email.
-     * Customer email address.
+     * Customer email address. Required when `payment_type` is `card`, `konbini` or `bank_transfer`.
      *
      * @maps email
      */
@@ -202,7 +200,7 @@ class TransactionTokenCreateRequest implements \JsonSerializable
      * Returns Data.
      * Transaction Token Create Request Data schema.
      *
-     * @return TokenCreateCardData|TokenCreateKonbiniData|TokenCreateOnlineData|TokenCreateBankTransferData|TokenCreateQrScanData|TokenCreateQrMerchantData
+     * @return TokenCreateCardData|TokenCreateKonbiniData|TokenCreateOnlineData|TokenCreateBankTransferData
      */
     public function getData()
     {
@@ -215,9 +213,9 @@ class TransactionTokenCreateRequest implements \JsonSerializable
      *
      * @required
      * @maps data
-     * @mapsBy anyOf(TokenCreateCardData,TokenCreateKonbiniData,TokenCreateOnlineData,TokenCreateBankTransferData,TokenCreateQrScanData,TokenCreateQrMerchantData)
+     * @mapsBy anyOf(TokenCreateCardData,TokenCreateKonbiniData,TokenCreateOnlineData,TokenCreateBankTransferData)
      *
-     * @param TokenCreateCardData|TokenCreateKonbiniData|TokenCreateOnlineData|TokenCreateBankTransferData|TokenCreateQrScanData|TokenCreateQrMerchantData $data
+     * @param TokenCreateCardData|TokenCreateKonbiniData|TokenCreateOnlineData|TokenCreateBankTransferData $data
      */
     public function setData($data): void
     {
@@ -312,7 +310,7 @@ class TransactionTokenCreateRequest implements \JsonSerializable
             ApiHelper::getJsonHelper()->verifyTypes(
                 $this->data,
                 'anyOf(TokenCreateCardData,TokenCreateKonbiniData,TokenCreateOnlineData,TokenCreateBa' .
-                'nkTransferData,TokenCreateQrScanData,TokenCreateQrMerchantData)'
+                'nkTransferData)'
             );
         $json = array_merge($json, $this->additionalProperties);
 

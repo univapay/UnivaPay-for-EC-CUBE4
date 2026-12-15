@@ -67,7 +67,7 @@ class MerchantWebhookRecurringTokenConfiguration implements \JsonSerializable
 
     /**
      * Returns Charge Wait Period.
-     * ISO-8601 duration to wait before first recurring charge.
+     * ISO-8601 interval after which a recurring token can be used again.
      */
     public function getChargeWaitPeriod(): ?string
     {
@@ -79,7 +79,7 @@ class MerchantWebhookRecurringTokenConfiguration implements \JsonSerializable
 
     /**
      * Sets Charge Wait Period.
-     * ISO-8601 duration to wait before first recurring charge.
+     * ISO-8601 interval after which a recurring token can be used again.
      *
      * @maps charge_wait_period
      */
@@ -90,7 +90,7 @@ class MerchantWebhookRecurringTokenConfiguration implements \JsonSerializable
 
     /**
      * Unsets Charge Wait Period.
-     * ISO-8601 duration to wait before first recurring charge.
+     * ISO-8601 interval after which a recurring token can be used again.
      */
     public function unsetChargeWaitPeriod(): void
     {

@@ -39,17 +39,6 @@ class SubscriptionPatchPaymentRequestBuilder
     }
 
     /**
-     * Sets due date field.
-     *
-     * @param \DateTime|null $value
-     */
-    public function dueDate(?\DateTime $value): self
-    {
-        $this->instance->setDueDate($value);
-        return $this;
-    }
-
-    /**
      * Sets is paid field.
      *
      * @param bool|null $value
