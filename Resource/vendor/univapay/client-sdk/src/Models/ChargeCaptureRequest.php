@@ -32,8 +32,7 @@ class ChargeCaptureRequest implements \JsonSerializable
     /**
      * Returns Amount.
      * The amount to capture. Must be less than or equal to the authorized amount. If omitted, the full
-     * outstanding authorized amount is captured. An amount lower than the authorized amount is a partial
-     * capture and is rejected with `PARTIAL_CAPTURE_NOT_ALLOWED` where partial capture is not enabled.
+     * outstanding authorized amount is captured.
      */
     public function getAmount(): ?int
     {
@@ -43,8 +42,7 @@ class ChargeCaptureRequest implements \JsonSerializable
     /**
      * Sets Amount.
      * The amount to capture. Must be less than or equal to the authorized amount. If omitted, the full
-     * outstanding authorized amount is captured. An amount lower than the authorized amount is a partial
-     * capture and is rejected with `PARTIAL_CAPTURE_NOT_ALLOWED` where partial capture is not enabled.
+     * outstanding authorized amount is captured.
      *
      * @maps amount
      */

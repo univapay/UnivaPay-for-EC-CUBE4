@@ -36,19 +36,19 @@ We will assume that all requests are going to originate from a backend server th
 Run the following command to install the package and automatically add the dependency to your composer.json file:
 
 ```bash
-composer require "univapay/client-sdk:1.2.4"
+composer require "univapay/client-sdk:1.2.5"
 ```
 
 Or add it to the composer.json file manually as given below:
 
 ```json
 "require": {
-    "univapay/client-sdk": "1.2.4"
+    "univapay/client-sdk": "1.2.5"
 }
 ```
 
 You can also view the package at:
-https://packagist.org/packages/univapay/client-sdk#1.2.4
+https://packagist.org/packages/univapay/client-sdk#1.2.5
 
 ## Test the SDK
 
@@ -150,7 +150,6 @@ This API uses the following authentication schemes.
 * [Cancel](doc/events/webhooks/cancel-handler.md)
 * [Subscription](doc/events/webhooks/subscription-handler.md)
 * [Bank-Transfer](doc/events/webhooks/bank-transfer-handler.md)
-* [Customs](doc/events/webhooks/customs-handler.md)
 
 ## SDK Infrastructure
 

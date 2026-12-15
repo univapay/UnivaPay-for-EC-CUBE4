@@ -5,7 +5,7 @@ Transaction Token Create Request Data schema.
 
 ## Data Type
 
-`TokenCreateCardData|TokenCreateKonbiniData|TokenCreateOnlineData|TokenCreateBankTransferData|TokenCreateQrScanData|TokenCreateQrMerchantData`
+`TokenCreateCardData|TokenCreateKonbiniData|TokenCreateOnlineData|TokenCreateBankTransferData`
 
 ## Cases
 
@@ -15,8 +15,6 @@ Transaction Token Create Request Data schema.
 | [`TokenCreateKonbiniData`](../../../doc/models/token-create-konbini-data.md) |
 | [`TokenCreateOnlineData`](../../../doc/models/token-create-online-data.md) |
 | [`TokenCreateBankTransferData`](../../../doc/models/token-create-bank-transfer-data.md) |
-| [`TokenCreateQrScanData`](../../../doc/models/token-create-qr-scan-data.md) |
-| [`TokenCreateQrMerchantData`](../../../doc/models/token-create-qr-merchant-data.md) |
 
 ## TokenCreateCardData
 
@@ -26,10 +24,13 @@ Transaction Token Create Request Data schema.
 
 ```php
 $value = TokenCreateCardDataBuilder::init(
+    'TARO YAMADA',
     '4242424242424242',
     '12',
     '2026'
-)->build();
+)
+    ->cvv('123')
+    ->build();
 ```
 
 ## TokenCreateKonbiniData
@@ -79,31 +80,6 @@ $value = TokenCreateBankTransferDataBuilder::init(
 )
     ->expirationPeriod('PT168H')
     ->expirationTimeShift('23:59:59+09:00')
-    ->name('Taro Yamada')
     ->build();
-```
-
-## TokenCreateQrScanData
-
-### Initialization Code
-
-#### Example
-
-```php
-$value = TokenCreateQrScanDataBuilder::init(
-    '091234567890123456789012345'
-)->build();
-```
-
-## TokenCreateQrMerchantData
-
-### Initialization Code
-
-#### Example
-
-```php
-$value = TokenCreateQrMerchantDataBuilder::init(
-    'pay_pay_merchant'
-)->build();
 ```
 

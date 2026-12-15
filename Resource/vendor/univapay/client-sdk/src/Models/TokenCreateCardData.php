@@ -19,7 +19,7 @@ use UnivaPay\ApiHelper;
 class TokenCreateCardData implements \JsonSerializable
 {
     /**
-     * @var string|null
+     * @var string
      */
     private $cardholder;
 
@@ -39,9 +39,9 @@ class TokenCreateCardData implements \JsonSerializable
     private $expYear;
 
     /**
-     * @var array
+     * @var string|null
      */
-    private $cvv = [];
+    private $cvv;
 
     /**
      * @var string|null
@@ -89,12 +89,14 @@ class TokenCreateCardData implements \JsonSerializable
     private $threeDs;
 
     /**
+     * @param string $cardholder
      * @param string $cardNumber
      * @param string $expMonth
      * @param string $expYear
      */
-    public function __construct(string $cardNumber, string $expMonth, string $expYear)
+    public function __construct(string $cardholder, string $cardNumber, string $expMonth, string $expYear)
     {
+        $this->cardholder = $cardholder;
         $this->cardNumber = $cardNumber;
         $this->expMonth = $expMonth;
         $this->expYear = $expYear;
@@ -104,7 +106,7 @@ class TokenCreateCardData implements \JsonSerializable
      * Returns Cardholder.
      * Cardholder name.
      */
-    public function getCardholder(): ?string
+    public function getCardholder(): string
     {
         return $this->cardholder;
     }
@@ -113,9 +115,10 @@ class TokenCreateCardData implements \JsonSerializable
      * Sets Cardholder.
      * Cardholder name.
      *
+     * @required
      * @maps cardholder
      */
-    public function setCardholder(?string $cardholder): void
+    public function setCardholder(string $cardholder): void
     {
         $this->cardholder = $cardholder;
     }
@@ -185,34 +188,22 @@ class TokenCreateCardData implements \JsonSerializable
 
     /**
      * Returns Cvv.
-     * Card security code.
+     * Card security code. Required unless the store's `allow_empty_cvv` setting is enabled.
      */
     public function getCvv(): ?string
     {
-        if (count($this->cvv) == 0) {
-            return null;
-        }
-        return $this->cvv['value'];
+        return $this->cvv;
     }
 
     /**
      * Sets Cvv.
-     * Card security code.
+     * Card security code. Required unless the store's `allow_empty_cvv` setting is enabled.
      *
      * @maps cvv
      */
     public function setCvv(?string $cvv): void
     {
-        $this->cvv['value'] = $cvv;
-    }
-
-    /**
-     * Unsets Cvv.
-     * Card security code.
-     */
-    public function unsetCvv(): void
-    {
-        $this->cvv = [];
+        $this->cvv = $cvv;
     }
 
     /**
@@ -409,7 +400,7 @@ class TokenCreateCardData implements \JsonSerializable
                 'cardNumber' => $this->cardNumber,
                 'expMonth' => $this->expMonth,
                 'expYear' => $this->expYear,
-                'cvv' => $this->getCvv(),
+                'cvv' => $this->cvv,
                 'line1' => $this->line1,
                 'line2' => $this->line2,
                 'state' => $this->state,
@@ -487,15 +478,11 @@ class TokenCreateCardData implements \JsonSerializable
     public function jsonSerialize(bool $asArrayWhenEmpty = false)
     {
         $json = [];
-        if (isset($this->cardholder)) {
-            $json['cardholder']    = $this->cardholder;
-        }
+        $json['cardholder']        = $this->cardholder;
         $json['card_number']       = $this->cardNumber;
         $json['exp_month']         = $this->expMonth;
         $json['exp_year']          = $this->expYear;
-        if (!empty($this->cvv)) {
-            $json['cvv']           = $this->cvv['value'];
-        }
+        $json['cvv']               = $this->cvv;
         if (isset($this->line1)) {
             $json['line1']         = $this->line1;
         }

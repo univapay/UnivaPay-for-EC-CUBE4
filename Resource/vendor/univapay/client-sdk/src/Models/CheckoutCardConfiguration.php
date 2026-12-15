@@ -329,8 +329,8 @@ class CheckoutCardConfiguration implements \JsonSerializable
 
     /**
      * Returns Fail on New Email.
-     * Whether to reject card charges from previously unseen customer email addresses. `null` when not
-     * configured.
+     * Whether to reject a card charge when the same card was previously used with a different email
+     * address. `null` when not configured.
      */
     public function getFailOnNewEmail(): ?bool
     {
@@ -342,8 +342,8 @@ class CheckoutCardConfiguration implements \JsonSerializable
 
     /**
      * Sets Fail on New Email.
-     * Whether to reject card charges from previously unseen customer email addresses. `null` when not
-     * configured.
+     * Whether to reject a card charge when the same card was previously used with a different email
+     * address. `null` when not configured.
      *
      * @maps fail_on_new_email
      */
@@ -354,8 +354,8 @@ class CheckoutCardConfiguration implements \JsonSerializable
 
     /**
      * Unsets Fail on New Email.
-     * Whether to reject card charges from previously unseen customer email addresses. `null` when not
-     * configured.
+     * Whether to reject a card charge when the same card was previously used with a different email
+     * address. `null` when not configured.
      */
     public function unsetFailOnNewEmail(): void
     {

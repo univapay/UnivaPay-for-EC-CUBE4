@@ -34,8 +34,6 @@ use UnivaPay\Models\ChargeCaptureRequest;
 use UnivaPay\Models\ChargeUpdateRequest;
 use UnivaPay\Models\CancelUpdateRequest;
 use UnivaPay\Models\CursorDirectionQuery;
-use UnivaPay\Models\CustomsDeclarationCreateRequest;
-use UnivaPay\Models\CustomsDeclarationPatchRequest;
 use UnivaPay\Models\RefundCreateRequest;
 use UnivaPay\Models\RefundUpdateRequest;
 use UnivaPay\Models\SubscriptionPatchPaymentRequest;
@@ -44,7 +42,6 @@ use UnivaPay\Models\SubscriptionSimulationRequest;
 use UnivaPay\Models\SubscriptionSuspendRequest;
 use UnivaPay\Models\SubscriptionUpdateRequest;
 use UnivaPay\Models\CreateCustomerIdRequest;
-use UnivaPay\Models\EnableTokenThreeDsRequest;
 use UnivaPay\Models\TransactionTokenUpdateRequest;
 use UnivaPay\Models\WebhookCreateRequest;
 use UnivaPay\Models\WebhookUpdateRequest;
@@ -199,7 +196,7 @@ class UnivapayClientSdkClient implements ConfigurationInterface
             ->converter(new CompatibilityConverter())
             ->jsonHelper(ApiHelper::getJsonHelper())
             ->apiCallback($this->config['httpCallback'] ?? null)
-            ->userAgent('PHP-SDK/1.2.4 (OS: {os-info}, Engine: {engine}/{engine-version})')
+            ->userAgent('PHP-SDK/1.2.5 (OS: {os-info}, Engine: {engine}/{engine-version})')
             ->globalConfig($this->getGlobalConfiguration())
             ->serverUrls(self::ENVIRONMENT_MAP[$this->getEnvironment()], Server::DEFAULT_)
             ->authManagers(['JWT_TOKEN' => $this->bearerAuthManager])
@@ -1677,110 +1674,6 @@ class UnivapayClientSdkClient implements ConfigurationInterface
         return $this->getChargesApi()->listBankTransferLedgers($storeId, $id);
     }
 
-    /**
-     * Files a customs declaration for a charge without being given a store id.
-     *
-     * The endpoint is scoped to a store, which callers would otherwise have to
-     * persist -- but a store-level app token already carries one, so this reads
-     * it from the configured token and then behaves exactly like
-     * getChargesApi()->createCustomsDeclaration().
-     *
-     * @return ApiResponse The controller's response, untouched.
-     *
-     * @throws \RuntimeException When the configured token carries no `store_id`
-     *                           claim. Thrown before any request is built.
-     */
-    public function createCustomsDeclaration(
-        string $chargeId,
-        CustomsDeclarationCreateRequest $body,
-        ?string $idempotencyKey = null
-    ): ApiResponse
-    {
-        // Guard first, controller second: PHP evaluates the object expression
-        // before the arguments, so calling the accessor inline would build a
-        // controller even on the failure path.
-        $storeId = $this->requireStore(
-            'createCustomsDeclaration(chargeId, body)',
-            'createCustomsDeclaration(storeId, chargeId, body) on ChargesApi'
-        );
-        return $this->getChargesApi()->createCustomsDeclaration(
-            $storeId,
-            $chargeId,
-            $body,
-            $idempotencyKey
-        );
-    }
-
-    /**
-     * Retrieves a customs declaration without being given a store id.
-     *
-     * The endpoint is scoped to a store, which callers would otherwise have to
-     * persist -- but a store-level app token already carries one, so this reads
-     * it from the configured token and then behaves exactly like
-     * getChargesApi()->getCustomsDeclaration().
-     *
-     * @return ApiResponse The controller's response, untouched.
-     *
-     * @throws \RuntimeException When the configured token carries no `store_id`
-     *                           claim. Thrown before any request is built.
-     */
-    public function getCustomsDeclaration(
-        string $chargeId,
-        string $id,
-        ?bool $polling = false
-    ): ApiResponse
-    {
-        // Guard first, controller second: PHP evaluates the object expression
-        // before the arguments, so calling the accessor inline would build a
-        // controller even on the failure path.
-        $storeId = $this->requireStore(
-            'getCustomsDeclaration(chargeId, id)',
-            'getCustomsDeclaration(storeId, chargeId, id) on ChargesApi'
-        );
-        return $this->getChargesApi()->getCustomsDeclaration(
-            $storeId,
-            $chargeId,
-            $id,
-            $polling
-        );
-    }
-
-    /**
-     * Updates a customs declaration without being given a store id.
-     *
-     * The endpoint is scoped to a store, which callers would otherwise have to
-     * persist -- but a store-level app token already carries one, so this reads
-     * it from the configured token and then behaves exactly like
-     * getChargesApi()->patchCustomsDeclaration().
-     *
-     * @return ApiResponse The controller's response, untouched.
-     *
-     * @throws \RuntimeException When the configured token carries no `store_id`
-     *                           claim. Thrown before any request is built.
-     */
-    public function patchCustomsDeclaration(
-        string $chargeId,
-        string $id,
-        CustomsDeclarationPatchRequest $body,
-        ?string $idempotencyKey = null
-    ): ApiResponse
-    {
-        // Guard first, controller second: PHP evaluates the object expression
-        // before the arguments, so calling the accessor inline would build a
-        // controller even on the failure path.
-        $storeId = $this->requireStore(
-            'patchCustomsDeclaration(chargeId, id, body)',
-            'patchCustomsDeclaration(storeId, chargeId, id, body) on ChargesApi'
-        );
-        return $this->getChargesApi()->patchCustomsDeclaration(
-            $storeId,
-            $chargeId,
-            $id,
-            $body,
-            $idempotencyKey
-        );
-    }
-
 
     /**
      * Lists the store's transaction tokens without being given a store id.
@@ -1884,53 +1777,6 @@ class UnivapayClientSdkClient implements ConfigurationInterface
             'deleteTransactionToken(storeId, ...) on TransactionTokensApi'
         );
         return $this->getTransactionTokensApi()->deleteTransactionToken($storeId, $id);
-    }
-
-    /**
-     * Enables 3-D Secure on a transaction token without being given a store id.
-     *
-     * Reads the store from the configured app token and then behaves exactly
-     * like getTransactionTokensApi()->enableTokenThreeDs().
-     *
-     * @return ApiResponse The controller's response, untouched.
-     *
-     * @throws \RuntimeException When the token carries no `store_id` claim.
-     */
-    public function enableTokenThreeDs(
-        string $id,
-        ?string $idempotencyKey = null,
-        ?EnableTokenThreeDsRequest $body = null
-    ): ApiResponse
-    {
-        $storeId = $this->requireStore(
-            'enableTokenThreeDs(id, idempotencyKey)',
-            'enableTokenThreeDs(storeId, ...) on TransactionTokensApi'
-        );
-        return $this->getTransactionTokensApi()->enableTokenThreeDs(
-            $storeId,
-            $id,
-            $idempotencyKey,
-            $body
-        );
-    }
-
-    /**
-     * Disables 3-D Secure on a transaction token without being given a store id.
-     *
-     * Reads the store from the configured app token and then behaves exactly
-     * like getTransactionTokensApi()->disableTokenThreeDs().
-     *
-     * @return ApiResponse The controller's response, untouched.
-     *
-     * @throws \RuntimeException When the token carries no `store_id` claim.
-     */
-    public function disableTokenThreeDs(string $id): ApiResponse
-    {
-        $storeId = $this->requireStore(
-            'disableTokenThreeDs(id)',
-            'disableTokenThreeDs(storeId, ...) on TransactionTokensApi'
-        );
-        return $this->getTransactionTokensApi()->disableTokenThreeDs($storeId, $id);
     }
 
     /**

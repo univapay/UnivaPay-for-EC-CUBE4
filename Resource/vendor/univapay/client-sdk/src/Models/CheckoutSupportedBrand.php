@@ -215,7 +215,7 @@ class CheckoutSupportedBrand implements \JsonSerializable
 
     /**
      * Returns Dynamic Info.
-     * Whether the brand's supported feature set is resolved dynamically.
+     * Whether the brand's payment-screen display information must be fetched separately.
      */
     public function getDynamicInfo(): ?bool
     {
@@ -224,7 +224,7 @@ class CheckoutSupportedBrand implements \JsonSerializable
 
     /**
      * Sets Dynamic Info.
-     * Whether the brand's supported feature set is resolved dynamically.
+     * Whether the brand's payment-screen display information must be fetched separately.
      *
      * @maps dynamic_info
      */

@@ -37,14 +37,14 @@ $bankTransferStatusWebhookCallback = BankTransferStatusWebhookCallbackBuilder::i
         BankTransferStatusDataBuilder::init()
             ->id('11ef0000-0000-4000-8000-000000000002')
             ->chargeId('11ef0000-0000-4000-8000-000000000001')
-            ->paymentStatus(BankTransferPaymentStatus::EXACT)
+            ->paymentStatus(BankTransferPaymentStatus::INSUFFICIENT)
             ->latestDepositDate(DateTimeHelper::fromRfc3339DateTime('2026-04-09T07:35:50.000000Z'))
             ->createdOn(DateTimeHelper::fromRfc3339DateTime('2026-04-09T07:35:50.000000Z'))
-            ->latestDepositAmount(1000)
-            ->balance(0)
+            ->latestDepositAmount(600)
+            ->balance(400)
             ->currency('JPY')
             ->amount(1000)
-            ->amountDifference(0)
+            ->amountDifference(-400)
             ->tokenMetadata(
                 GenericMetadataBuilder::init()
                     ->orderId(

@@ -23,8 +23,8 @@ Data payload for `bank_transfer_status_updated` webhook events. Contains the ban
 | `currency` | `?string` | Optional | ISO 4217 currency code. | getCurrency(): ?string | setCurrency(?string currency): void |
 | `amount` | `?int` | Optional | Total charge amount in minor currency units. | getAmount(): ?int | setAmount(?int amount): void |
 | `amountDifference` | `?int` | Optional | Difference between paid and expected amount (positive = over, negative = under). | getAmountDifference(): ?int | setAmountDifference(?int amountDifference): void |
-| `tokenMetadata` | [`?GenericMetadata`](../../doc/models/generic-metadata.md) | Optional | A free-form dictionary for custom metadata (for example `order_id`). Reserved keys: `univapay-name` (consumer name) and `univapay-phone-number` (consumer phone number), passed to payment processors that require them (e.g., konbini, bank transfer). Values that look like numbers may be returned as numbers, even when sent as strings, so read every value as `GenericMetadataValue`. | getTokenMetadata(): ?GenericMetadata | setTokenMetadata(?GenericMetadata tokenMetadata): void |
-| `chargeMetadata` | [`?GenericMetadata`](../../doc/models/generic-metadata.md) | Optional | A free-form dictionary for custom metadata (for example `order_id`). Reserved keys: `univapay-name` (consumer name) and `univapay-phone-number` (consumer phone number), passed to payment processors that require them (e.g., konbini, bank transfer). Values that look like numbers may be returned as numbers, even when sent as strings, so read every value as `GenericMetadataValue`. | getChargeMetadata(): ?GenericMetadata | setChargeMetadata(?GenericMetadata chargeMetadata): void |
+| `tokenMetadata` | [`?GenericMetadata`](../../doc/models/generic-metadata.md) | Optional | A free-form dictionary for custom metadata (for example `order_id`). Values that look like numbers may be returned as numbers, even when sent as strings, so read every value as `GenericMetadataValue`. | getTokenMetadata(): ?GenericMetadata | setTokenMetadata(?GenericMetadata tokenMetadata): void |
+| `chargeMetadata` | [`?GenericMetadata`](../../doc/models/generic-metadata.md) | Optional | A free-form dictionary for custom metadata (for example `order_id`). Values that look like numbers may be returned as numbers, even when sent as strings, so read every value as `GenericMetadataValue`. | getChargeMetadata(): ?GenericMetadata | setChargeMetadata(?GenericMetadata chargeMetadata): void |
 | `additionalProperties` | `array<string, array>` | Optional | - | findAdditionalProperty(string key): array | additionalProperty(string key, array value): void |
 
 ## Example
@@ -38,14 +38,14 @@ use UnivaPay\Models\Builders\GenericMetadataBuilder;
 $bankTransferStatusData = BankTransferStatusDataBuilder::init()
     ->id('11ef0000-0000-4000-8000-000000000002')
     ->chargeId('11ef0000-0000-4000-8000-000000000001')
-    ->paymentStatus(BankTransferPaymentStatus::EXACT)
+    ->paymentStatus(BankTransferPaymentStatus::INSUFFICIENT)
     ->latestDepositDate(DateTimeHelper::fromRfc3339DateTime('2026-04-09T07:35:50.000000Z'))
     ->createdOn(DateTimeHelper::fromRfc3339DateTime('2026-04-09T07:35:50.000000Z'))
-    ->latestDepositAmount(1000)
-    ->balance(0)
+    ->latestDepositAmount(600)
+    ->balance(400)
     ->currency('JPY')
     ->amount(1000)
-    ->amountDifference(0)
+    ->amountDifference(-400)
     ->tokenMetadata(
         GenericMetadataBuilder::init()
             ->orderId(

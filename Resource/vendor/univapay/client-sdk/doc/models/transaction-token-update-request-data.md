@@ -15,9 +15,6 @@ Transaction Token Update Request Data schema.
 |  --- | --- | --- | --- | --- | --- |
 | `cvv` | `?string` | Optional | Update if RECURRING_USAGE_REQUIRES_CVV error occurs. | getCvv(): ?string | setCvv(?string cvv): void |
 | `cardholder` | `?string` | Optional | Cardholder name. | getCardholder(): ?string | setCardholder(?string cardholder): void |
-| `cardNumber` | `?string` | Optional | Card number. | getCardNumber(): ?string | setCardNumber(?string cardNumber): void |
-| `expMonth` | `?int` | Optional | Card expiration month. | getExpMonth(): ?int | setExpMonth(?int expMonth): void |
-| `expYear` | `?int` | Optional | Card expiration year. | getExpYear(): ?int | setExpYear(?int expYear): void |
 | `line1` | `?string` | Optional | Primary street address line. | getLine1(): ?string | setLine1(?string line1): void |
 | `line2` | `?string` | Optional | Secondary street address line. | getLine2(): ?string | setLine2(?string line2): void |
 | `state` | `?string` | Optional | State or prefecture. | getState(): ?string | setState(?string state): void |
@@ -36,9 +33,6 @@ use UnivaPay\Models\Builders\TransactionTokenUpdateRequestDataPhoneNumberBuilder
 $transactionTokenUpdateRequestData = TransactionTokenUpdateRequestDataBuilder::init()
     ->cvv('123')
     ->cardholder('TARO YAMADA')
-    ->cardNumber('4242424242424242')
-    ->expMonth(12)
-    ->expYear(2026)
     ->line1('1-1-1')
     ->line2('Shibakoen')
     ->state('Tokyo')

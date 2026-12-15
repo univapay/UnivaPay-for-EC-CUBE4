@@ -39,9 +39,12 @@ class TransactionHistoryApi extends BaseApi
      *        ISO-8601 date-time. Must not be earlier than `from`.
      * @param string|null $status Filter by status. Accepts any charge or refund status value.
      * @param string|null $type Filter by row type.
-     * @param string|null $search Free-text search across cardholder/customer name and email. Wrap a
-     *        value in quotes (`"first last"`) for an exact-phrase match; an unquoted value
-     *        matches partially.
+     * @param string|null $search Free-text search. An email address matches the customer email
+     *        exactly, a 4-digit value matches the card's last four digits, and a `yyyy-MM` value
+     *        matches the card expiration. Any other value matches the charge or refund ID (full
+     *        UUID or last 6 characters), the charge ID of a refund, metadata, and the cardholder
+     *        or customer name. Wrap a name in quotes (`"first last"`) for an exact match; an
+     *        unquoted name matches partially.
      * @param string|null $email Filter by email address.
      * @param string|null $id Filter by exact charge or refund ID.
      * @param string|null $metadata Filter by metadata.
@@ -207,9 +210,12 @@ class TransactionHistoryApi extends BaseApi
      *        ISO-8601 date-time. Must not be earlier than `from`.
      * @param string|null $status Filter by status. Accepts any charge or refund status value.
      * @param string|null $type Filter by row type.
-     * @param string|null $search Free-text search across cardholder/customer name and email. Wrap a
-     *        value in quotes (`"first last"`) for an exact-phrase match; an unquoted value
-     *        matches partially.
+     * @param string|null $search Free-text search. An email address matches the customer email
+     *        exactly, a 4-digit value matches the card's last four digits, and a `yyyy-MM` value
+     *        matches the card expiration. Any other value matches the charge or refund ID (full
+     *        UUID or last 6 characters), the charge ID of a refund, metadata, and the cardholder
+     *        or customer name. Wrap a name in quotes (`"first last"`) for an exact match; an
+     *        unquoted name matches partially.
      * @param string|null $email Filter by email address.
      * @param string|null $id Filter by exact charge or refund ID.
      * @param string|null $metadata Filter by metadata.

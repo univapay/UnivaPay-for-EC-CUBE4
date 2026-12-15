@@ -76,7 +76,8 @@ class SubscriptionPlanSettings implements \JsonSerializable
 
     /**
      * Returns Fixed Cycle Amount.
-     * Total target amount for fixed_cycle_amount plan.
+     * Amount charged in each cycle for the fixed_cycle_amount plan. The subscription `amount` is the plan
+     * total.
      */
     public function getFixedCycleAmount(): ?int
     {
@@ -85,7 +86,8 @@ class SubscriptionPlanSettings implements \JsonSerializable
 
     /**
      * Sets Fixed Cycle Amount.
-     * Total target amount for fixed_cycle_amount plan.
+     * Amount charged in each cycle for the fixed_cycle_amount plan. The subscription `amount` is the plan
+     * total.
      *
      * @maps fixed_cycle_amount
      */

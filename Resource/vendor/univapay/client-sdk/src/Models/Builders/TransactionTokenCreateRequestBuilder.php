@@ -15,8 +15,6 @@ use UnivaPay\Models\TokenCreateBankTransferData;
 use UnivaPay\Models\TokenCreateCardData;
 use UnivaPay\Models\TokenCreateKonbiniData;
 use UnivaPay\Models\TokenCreateOnlineData;
-use UnivaPay\Models\TokenCreateQrMerchantData;
-use UnivaPay\Models\TokenCreateQrScanData;
 use UnivaPay\Models\TransactionTokenCreateRequest;
 use UnivaPay\Models\TransactionTokenCreateRequestMetadata;
 
@@ -42,7 +40,7 @@ class TransactionTokenCreateRequestBuilder
      *
      * @param string $paymentType
      * @param string $type
-     * @param TokenCreateCardData|TokenCreateKonbiniData|TokenCreateOnlineData|TokenCreateBankTransferData|TokenCreateQrScanData|TokenCreateQrMerchantData $data
+     * @param TokenCreateCardData|TokenCreateKonbiniData|TokenCreateOnlineData|TokenCreateBankTransferData $data
      */
     public static function init(string $paymentType, string $type, $data): self
     {

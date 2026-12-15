@@ -13,7 +13,7 @@ Token Response Qr Merchant Data schema.
 
 | Name | Type | Tags | Description | Getter | Setter |
 |  --- | --- | --- | --- | --- | --- |
-| `qrImageUrl` | `?string` | Required | QR code payload to be rendered by the consumer (content varies by brand — may be a URL or an opaque code). Some brands return an image URL; others (e.g. convenience-store QR brands) return an opaque numeric code with no URL structure. Populated asynchronously shortly after token/charge creation — `null` until then. | getQrImageUrl(): ?string | setQrImageUrl(?string qrImageUrl): void |
+| `qrImageUrl` | `?string` | Required | QR code payload for the consumer to scan. | getQrImageUrl(): ?string | setQrImageUrl(?string qrImageUrl): void |
 | `brand` | `?string` | Optional | The QR-MPM brand this code was generated for. | getBrand(): ?string | setBrand(?string brand): void |
 | `additionalProperties` | `array<string, array>` | Optional | - | findAdditionalProperty(string key): array | additionalProperty(string key, array value): void |
 

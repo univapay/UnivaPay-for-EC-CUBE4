@@ -77,9 +77,9 @@
             ),
         ),
         'univapay/client-sdk' => array(
-            'pretty_version' => '1.2.4',
-            'version' => '1.2.4.0',
-            'reference' => '5d88738e7672dbb63d76feae017f02a542584c46',
+            'pretty_version' => '1.2.5',
+            'version' => '1.2.5.0',
+            'reference' => 'b04c3db12bca91a1b404099534dad28e2966c475',
             'type' => 'library',
             'install_path' => __DIR__ . '/../univapay/client-sdk',
             'aliases' => array(),

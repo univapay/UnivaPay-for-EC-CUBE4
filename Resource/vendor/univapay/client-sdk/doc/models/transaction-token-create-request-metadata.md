@@ -15,8 +15,8 @@ A free-form dictionary for custom metadata.
 |  --- | --- | --- | --- | --- | --- |
 | `univapayReferenceId` | `?string` | Optional | Any arbitrary value (Free format). | getUnivapayReferenceId(): ?string | setUnivapayReferenceId(?string univapayReferenceId): void |
 | `univapayCustomerId` | `?string` | Optional | Customer ID. | getUnivapayCustomerId(): ?string | setUnivapayCustomerId(?string univapayCustomerId): void |
-| `univapayName` | `?string` | Optional | Consumer name passed to payment processors that require it (e.g., konbini, bank transfer). | getUnivapayName(): ?string | setUnivapayName(?string univapayName): void |
-| `univapayPhoneNumber` | `?string` | Optional | Consumer phone number passed to payment processors that require it. | getUnivapayPhoneNumber(): ?string | setUnivapayPhoneNumber(?string univapayPhoneNumber): void |
+| `univapayName` | `?string` | Optional | Consumer name. | getUnivapayName(): ?string | setUnivapayName(?string univapayName): void |
+| `univapayPhoneNumber` | `?string` | Optional | Consumer phone number. | getUnivapayPhoneNumber(): ?string | setUnivapayPhoneNumber(?string univapayPhoneNumber): void |
 | `additionalProperties` | array<string, string\|null\|int\|float\|bool> | Optional | Alias of GenericMetadataValue, retained because this schema name is part of the published SDK surface. Do not narrow it — see GenericMetadataValue for the contract. | findAdditionalProperty(string key): string\|null\|int\|float\|bool | additionalProperty(string key, string\|null\|int\|float\|bool value): void |
 
 ## Example

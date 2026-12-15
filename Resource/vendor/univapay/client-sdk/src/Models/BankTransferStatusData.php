@@ -357,10 +357,8 @@ class BankTransferStatusData implements \JsonSerializable
 
     /**
      * Returns Token Metadata.
-     * A free-form dictionary for custom metadata (for example `order_id`). Reserved keys: `univapay-name`
-     * (consumer name) and `univapay-phone-number` (consumer phone number), passed to payment processors
-     * that require them (e.g., konbini, bank transfer). Values that look like numbers may be returned as
-     * numbers, even when sent as strings, so read every value as `GenericMetadataValue`.
+     * A free-form dictionary for custom metadata (for example `order_id`). Values that look like numbers
+     * may be returned as numbers, even when sent as strings, so read every value as `GenericMetadataValue`.
      */
     public function getTokenMetadata(): ?GenericMetadata
     {
@@ -369,10 +367,8 @@ class BankTransferStatusData implements \JsonSerializable
 
     /**
      * Sets Token Metadata.
-     * A free-form dictionary for custom metadata (for example `order_id`). Reserved keys: `univapay-name`
-     * (consumer name) and `univapay-phone-number` (consumer phone number), passed to payment processors
-     * that require them (e.g., konbini, bank transfer). Values that look like numbers may be returned as
-     * numbers, even when sent as strings, so read every value as `GenericMetadataValue`.
+     * A free-form dictionary for custom metadata (for example `order_id`). Values that look like numbers
+     * may be returned as numbers, even when sent as strings, so read every value as `GenericMetadataValue`.
      *
      * @maps token_metadata
      */
@@ -383,10 +379,8 @@ class BankTransferStatusData implements \JsonSerializable
 
     /**
      * Returns Charge Metadata.
-     * A free-form dictionary for custom metadata (for example `order_id`). Reserved keys: `univapay-name`
-     * (consumer name) and `univapay-phone-number` (consumer phone number), passed to payment processors
-     * that require them (e.g., konbini, bank transfer). Values that look like numbers may be returned as
-     * numbers, even when sent as strings, so read every value as `GenericMetadataValue`.
+     * A free-form dictionary for custom metadata (for example `order_id`). Values that look like numbers
+     * may be returned as numbers, even when sent as strings, so read every value as `GenericMetadataValue`.
      */
     public function getChargeMetadata(): ?GenericMetadata
     {
@@ -395,10 +389,8 @@ class BankTransferStatusData implements \JsonSerializable
 
     /**
      * Sets Charge Metadata.
-     * A free-form dictionary for custom metadata (for example `order_id`). Reserved keys: `univapay-name`
-     * (consumer name) and `univapay-phone-number` (consumer phone number), passed to payment processors
-     * that require them (e.g., konbini, bank transfer). Values that look like numbers may be returned as
-     * numbers, even when sent as strings, so read every value as `GenericMetadataValue`.
+     * A free-form dictionary for custom metadata (for example `order_id`). Values that look like numbers
+     * may be returned as numbers, even when sent as strings, so read every value as `GenericMetadataValue`.
      *
      * @maps charge_metadata
      */

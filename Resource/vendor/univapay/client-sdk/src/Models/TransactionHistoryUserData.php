@@ -303,7 +303,8 @@ class TransactionHistoryUserData implements \JsonSerializable
 
     /**
      * Returns Service Provider.
-     * Service provider, or `null` when not reported.
+     * The processor or service provider that handled the payment (for example `credit`), or `null` when
+     * not reported.
      */
     public function getServiceProvider(): ?string
     {
@@ -315,10 +316,10 @@ class TransactionHistoryUserData implements \JsonSerializable
 
     /**
      * Sets Service Provider.
-     * Service provider, or `null` when not reported.
+     * The processor or service provider that handled the payment (for example `credit`), or `null` when
+     * not reported.
      *
      * @maps service_provider
-     * @factory \UnivaPay\Models\TransactionHistoryServiceProvider::checkValue
      */
     public function setServiceProvider(?string $serviceProvider): void
     {
@@ -327,7 +328,8 @@ class TransactionHistoryUserData implements \JsonSerializable
 
     /**
      * Unsets Service Provider.
-     * Service provider, or `null` when not reported.
+     * The processor or service provider that handled the payment (for example `credit`), or `null` when
+     * not reported.
      */
     public function unsetServiceProvider(): void
     {
@@ -504,10 +506,7 @@ class TransactionHistoryUserData implements \JsonSerializable
             $json['gateway']                  = $this->gateway['value'];
         }
         if (!empty($this->serviceProvider)) {
-            $json['service_provider']         =
-                TransactionHistoryServiceProvider::checkValue(
-                    $this->serviceProvider['value']
-                );
+            $json['service_provider']         = $this->serviceProvider['value'];
         }
         if (isset($this->refunds)) {
             $json['refunds']                  = $this->refunds;

@@ -21,7 +21,7 @@ Card payment settings.
 | `forbiddenCardBrands` | `?(string[])` | Optional | Card brands rejected by merchant policy. | getForbiddenCardBrands(): ?array | setForbiddenCardBrands(?array forbiddenCardBrands): void |
 | `allowedCountriesByIp` | `?(string[])` | Optional | Source IP country codes allowed for card payments. | getAllowedCountriesByIp(): ?array | setAllowedCountriesByIp(?array allowedCountriesByIp): void |
 | `foreignCardsAllowed` | `?bool` | Optional | Allows cards issued outside the primary operating country. | getForeignCardsAllowed(): ?bool | setForeignCardsAllowed(?bool foreignCardsAllowed): void |
-| `failOnNewEmail` | `?bool` | Optional | Rejects card charges from previously unseen customer email addresses. | getFailOnNewEmail(): ?bool | setFailOnNewEmail(?bool failOnNewEmail): void |
+| `failOnNewEmail` | `?bool` | Optional | Rejects a card charge when the same card was previously used with a different email address. | getFailOnNewEmail(): ?bool | setFailOnNewEmail(?bool failOnNewEmail): void |
 | `cardLimit` | `?int` | Optional | Maximum number of cards allowed per customer context. | getCardLimit(): ?int | setCardLimit(?int cardLimit): void |
 | `allowEmptyCvv` | `?bool` | Optional | Allows card flows without providing a CVV. | getAllowEmptyCvv(): ?bool | setAllowEmptyCvv(?bool allowEmptyCvv): void |
 | `onlyDirectCurrency` | `?bool` | Optional | Limits card processing to direct-settlement currencies only. | getOnlyDirectCurrency(): ?bool | setOnlyDirectCurrency(?bool onlyDirectCurrency): void |

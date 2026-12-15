@@ -15,13 +15,11 @@ Event type that triggers a webhook notification.
 | `TOKEN_UPDATED` | `token_updated` event. |
 | `TOKEN_THREE_D_S_UPDATED` | `token_three_ds_updated` event. |
 | `TOKEN_CVV_AUTH_UPDATED` | `token_cvv_auth_updated` event. |
-| `TOKEN_CVV_AUTH_CHECK_UPDATED` | `token_cvv_auth_check_updated` event. |
 | `TOKEN_REPLACED` | `token_replaced` event. |
 | `CHARGE_UPDATED` | `charge_updated` event. |
 | `CHARGE_FINISHED` | `charge_finished` event. |
 | `REFUND_FINISHED` | `refund_finished` event. |
 | `CANCEL_FINISHED` | `cancel_finished` event. |
-| `CUSTOMS_DECLARATION_FINISHED` | `customs_declaration_finished` event. |
 | `RECURRING_TOKEN_DELETED` | `recurring_token_deleted` event. |
 | `BANK_TRANSFER_STATUS_UPDATED` | `bank_transfer_status_updated` event. |
 | `SUBSCRIPTION_CREATED` | `subscription_created` event. |
@@ -36,6 +34,6 @@ Event type that triggers a webhook notification.
 ```php
 use UnivaPay\Models\WebhookTrigger;
 
-$webhookTrigger = WebhookTrigger::BANK_TRANSFER_STATUS_UPDATED;
+$webhookTrigger = WebhookTrigger::TOKEN_REPLACED;
 ```
 

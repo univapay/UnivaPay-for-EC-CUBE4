@@ -10,7 +10,7 @@ Events available in this group. Subscribe to receive webhook notifications when 
 
 | Name | Description | Event Identifier |
 |  --- | --- | --- |
-| [bankTransferStatusUpdated](../../../doc/events/webhooks/bank_transfer/bank-transfer-status-updated.md) | Fired when the payment status of a bank transfer charge changes (e.g., when a deposit is received and matched against the expected amount). The `data` field contains a `BankTransferStatusData` object with the extension record, deposit amounts, and originating charge/token metadata. | bank_transfer_status_updated |
+| [bankTransferStatusUpdated](../../../doc/events/webhooks/bank_transfer/bank-transfer-status-updated.md) | Fired when the deposit status of a bank transfer charge changes to `insufficient` (short deposit). The `data` field contains a `BankTransferStatusData` object with the extension record, deposit amounts, and originating charge/token metadata. | bank_transfer_status_updated |
 
 ## SDK Usage Example
 

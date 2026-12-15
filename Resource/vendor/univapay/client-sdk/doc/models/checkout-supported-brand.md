@@ -18,7 +18,7 @@ Feature support and capability flags for a single payment-type / brand combinati
 | `cardBrand` | `?string` | Optional | Legacy alias of `brand`. Present only when `payment_type` is `card` or `apple_pay`. | getCardBrand(): ?string | setCardBrand(?string cardBrand): void |
 | `qrBrand` | `?string` | Optional | Legacy alias of `brand`. Present only when `payment_type` is `qr_merchant`. | getQrBrand(): ?string | setQrBrand(?string qrBrand): void |
 | `onlineBrand` | `?string` | Optional | Legacy alias of `brand`. Present only when `payment_type` is `online`. | getOnlineBrand(): ?string | setOnlineBrand(?string onlineBrand): void |
-| `dynamicInfo` | `?bool` | Optional | Whether the brand's supported feature set is resolved dynamically. | getDynamicInfo(): ?bool | setDynamicInfo(?bool dynamicInfo): void |
+| `dynamicInfo` | `?bool` | Optional | Whether the brand's payment-screen display information must be fetched separately. | getDynamicInfo(): ?bool | setDynamicInfo(?bool dynamicInfo): void |
 | `supportAuthCapture` | `?bool` | Optional | Whether the brand supports separate authorization and capture. | getSupportAuthCapture(): ?bool | setSupportAuthCapture(?bool supportAuthCapture): void |
 | `requiresFullName` | `?bool` | Optional | Whether the brand requires the cardholder's full name. | getRequiresFullName(): ?bool | setRequiresFullName(?bool requiresFullName): void |
 | `requiresCvv` | `?bool` | Optional | Whether the brand requires a CVV. | getRequiresCvv(): ?bool | setRequiresCvv(?bool requiresCvv): void |

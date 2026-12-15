@@ -36,24 +36,14 @@ class TokenCreateCardDataBuilder
     /**
      * Initializes a new Token Create Card Data Builder object.
      *
+     * @param string $cardholder
      * @param string $cardNumber
      * @param string $expMonth
      * @param string $expYear
      */
-    public static function init(string $cardNumber, string $expMonth, string $expYear): self
+    public static function init(string $cardholder, string $cardNumber, string $expMonth, string $expYear): self
     {
-        return new self(new TokenCreateCardData($cardNumber, $expMonth, $expYear));
-    }
-
-    /**
-     * Sets cardholder field.
-     *
-     * @param string|null $value
-     */
-    public function cardholder(?string $value): self
-    {
-        $this->instance->setCardholder($value);
-        return $this;
+        return new self(new TokenCreateCardData($cardholder, $cardNumber, $expMonth, $expYear));
     }
 
     /**
@@ -64,15 +54,6 @@ class TokenCreateCardDataBuilder
     public function cvv(?string $value): self
     {
         $this->instance->setCvv($value);
-        return $this;
-    }
-
-    /**
-     * Unsets cvv field.
-     */
-    public function unsetCvv(): self
-    {
-        $this->instance->unsetCvv();
         return $this;
     }
 
