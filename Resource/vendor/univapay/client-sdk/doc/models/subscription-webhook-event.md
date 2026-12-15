@@ -13,10 +13,10 @@ Webhook envelope for subscription lifecycle events. Fired as `subscription_creat
 
 | Name | Type | Tags | Description | Getter | Setter |
 |  --- | --- | --- | --- | --- | --- |
-| `id` | `string` | Required | Unique ID of this webhook delivery. | getId(): string | setId(string id): void |
+| `id` | `?string` | Optional | Unique ID of this webhook delivery. | getId(): ?string | setId(?string id): void |
 | `event` | [`string(SubscriptionEvent)`](../../doc/models/subscription-event.md) | Required | Event type discriminator — `subscription_created`, `subscription_payment`, `subscription_completed`, `subscription_failure`, `subscription_canceled`, or `subscription_suspended`. | getEvent(): string | setEvent(string event): void |
 | `data` | [`?Subscription`](../../doc/models/subscription.md) | Optional | The Subscription object represents a recurring payment schedule. | getData(): ?Subscription | setData(?Subscription data): void |
-| `createdOn` | `DateTime` | Required | Timestamp when the event was fired. | getCreatedOn(): \DateTime | setCreatedOn(\DateTime createdOn): void |
+| `createdOn` | `?DateTime` | Optional | Timestamp when the event was fired. | getCreatedOn(): ?\DateTime | setCreatedOn(?\DateTime createdOn): void |
 | `additionalProperties` | `array<string, array>` | Optional | - | findAdditionalProperty(string key): array | additionalProperty(string key, array value): void |
 
 ## Example
@@ -24,8 +24,8 @@ Webhook envelope for subscription lifecycle events. Fired as `subscription_creat
 ```php
 use UnivaPay\Models\Builders\SubscriptionWebhookEventBuilder;
 use UnivaPay\Models\SubscriptionEvent;
-use UnivaPay\Utils\DateTimeHelper;
 use UnivaPay\Models\Builders\SubscriptionBuilder;
+use UnivaPay\Utils\DateTimeHelper;
 use UnivaPay\Models\Builders\SubscriptionScheduleSettingsBuilder;
 use UnivaPay\Models\SubscriptionTerminationMode;
 use UnivaPay\Models\SubscriptionStatus;
@@ -34,10 +34,9 @@ use UnivaPay\Models\ChargeMode;
 use UnivaPay\Models\SubscriptionPeriod;
 
 $subscriptionWebhookEvent = SubscriptionWebhookEventBuilder::init(
-    '11ef0000-0000-4000-8000-000000000001',
-    SubscriptionEvent::SUBSCRIPTION_CREATED,
-    DateTimeHelper::fromRfc3339DateTimeRequired('2026-04-09T07:35:50.000000Z')
+    SubscriptionEvent::SUBSCRIPTION_CREATED
 )
+    ->id('11ef0000-0000-4000-8000-000000000001')
     ->data(
         SubscriptionBuilder::init()
             ->id('11ef335e-9aa5-c54a-8313-7f9847da313a')
@@ -60,7 +59,9 @@ $subscriptionWebhookEvent = SubscriptionWebhookEventBuilder::init(
             ->status(SubscriptionStatus::CURRENT)
             ->metadata(
                 GenericMetadataBuilder::init()
-                    ->orderId('12345')
+                    ->orderId(
+                        '12345'
+                    )
                     ->build()
             )
             ->mode(ChargeMode::TEST)
@@ -68,6 +69,7 @@ $subscriptionWebhookEvent = SubscriptionWebhookEventBuilder::init(
             ->period(SubscriptionPeriod::MONTHLY)
             ->build()
     )
+    ->createdOn(DateTimeHelper::fromRfc3339DateTime('2026-04-09T07:35:50.000000Z'))
     ->build();
 ```
 

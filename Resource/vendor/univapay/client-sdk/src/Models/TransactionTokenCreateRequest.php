@@ -50,14 +50,14 @@ class TransactionTokenCreateRequest implements \JsonSerializable
     private $metadata;
 
     /**
-     * @var TokenCreateCardData|TokenCreateKonbiniData|TokenCreateOnlineData|TokenCreateBankTransferData|TokenCreatePaidyData|TokenCreateQrScanData|TokenCreateQrMerchantData
+     * @var TokenCreateCardData|TokenCreateKonbiniData|TokenCreateOnlineData|TokenCreateBankTransferData|TokenCreateQrScanData|TokenCreateQrMerchantData
      */
     private $data;
 
     /**
      * @param string $paymentType
      * @param string $type
-     * @param TokenCreateCardData|TokenCreateKonbiniData|TokenCreateOnlineData|TokenCreateBankTransferData|TokenCreatePaidyData|TokenCreateQrScanData|TokenCreateQrMerchantData $data
+     * @param TokenCreateCardData|TokenCreateKonbiniData|TokenCreateOnlineData|TokenCreateBankTransferData|TokenCreateQrScanData|TokenCreateQrMerchantData $data
      */
     public function __construct(string $paymentType, string $type, $data)
     {
@@ -90,7 +90,10 @@ class TransactionTokenCreateRequest implements \JsonSerializable
 
     /**
      * Returns Type.
-     * Transaction Token Create Request Type schema.
+     * Token type to create. The allowed values depend on `payment_type`: `card` and `konbini` accept all
+     * three types; `bank_transfer` accepts `one_time` and `recurring` only; `online`, `qr_scan` and
+     * `qr_merchant` accept `one_time` only. Any other combination is rejected with `INVALID_TOKEN_TYPE` on
+     * the `type` field.
      */
     public function getType(): string
     {
@@ -99,7 +102,10 @@ class TransactionTokenCreateRequest implements \JsonSerializable
 
     /**
      * Sets Type.
-     * Transaction Token Create Request Type schema.
+     * Token type to create. The allowed values depend on `payment_type`: `card` and `konbini` accept all
+     * three types; `bank_transfer` accepts `one_time` and `recurring` only; `online`, `qr_scan` and
+     * `qr_merchant` accept `one_time` only. Any other combination is rejected with `INVALID_TOKEN_TYPE` on
+     * the `type` field.
      *
      * @required
      * @maps type
@@ -196,7 +202,7 @@ class TransactionTokenCreateRequest implements \JsonSerializable
      * Returns Data.
      * Transaction Token Create Request Data schema.
      *
-     * @return TokenCreateCardData|TokenCreateKonbiniData|TokenCreateOnlineData|TokenCreateBankTransferData|TokenCreatePaidyData|TokenCreateQrScanData|TokenCreateQrMerchantData
+     * @return TokenCreateCardData|TokenCreateKonbiniData|TokenCreateOnlineData|TokenCreateBankTransferData|TokenCreateQrScanData|TokenCreateQrMerchantData
      */
     public function getData()
     {
@@ -209,9 +215,9 @@ class TransactionTokenCreateRequest implements \JsonSerializable
      *
      * @required
      * @maps data
-     * @mapsBy anyOf(TokenCreateCardData,TokenCreateKonbiniData,TokenCreateOnlineData,TokenCreateBankTransferData,TokenCreatePaidyData,TokenCreateQrScanData,TokenCreateQrMerchantData)
+     * @mapsBy anyOf(TokenCreateCardData,TokenCreateKonbiniData,TokenCreateOnlineData,TokenCreateBankTransferData,TokenCreateQrScanData,TokenCreateQrMerchantData)
      *
-     * @param TokenCreateCardData|TokenCreateKonbiniData|TokenCreateOnlineData|TokenCreateBankTransferData|TokenCreatePaidyData|TokenCreateQrScanData|TokenCreateQrMerchantData $data
+     * @param TokenCreateCardData|TokenCreateKonbiniData|TokenCreateOnlineData|TokenCreateBankTransferData|TokenCreateQrScanData|TokenCreateQrMerchantData $data
      */
     public function setData($data): void
     {
@@ -306,7 +312,7 @@ class TransactionTokenCreateRequest implements \JsonSerializable
             ApiHelper::getJsonHelper()->verifyTypes(
                 $this->data,
                 'anyOf(TokenCreateCardData,TokenCreateKonbiniData,TokenCreateOnlineData,TokenCreateBa' .
-                'nkTransferData,TokenCreatePaidyData,TokenCreateQrScanData,TokenCreateQrMerchantData)'
+                'nkTransferData,TokenCreateQrScanData,TokenCreateQrMerchantData)'
             );
         $json = array_merge($json, $this->additionalProperties);
 

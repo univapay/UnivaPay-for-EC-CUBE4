@@ -58,9 +58,15 @@ $chargeList = ChargeListBuilder::init()
                 )
                 ->metadata(
                     GenericMetadataBuilder::init()
-                        ->orderId('ORD-2001')
-                        ->univapayName('univapay-name8')
-                        ->univapayPhoneNumber('univapay-phone-number2')
+                        ->orderId(
+                            'ORD-2001'
+                        )
+                        ->univapayName(
+                            'String9'
+                        )
+                        ->univapayPhoneNumber(
+                            'String3'
+                        )
                         ->additionalProperty('exampleAdditionalProperty', 'String4')
                         ->build()
                 )
@@ -92,9 +98,15 @@ $chargeList = ChargeListBuilder::init()
                 )
                 ->metadata(
                     GenericMetadataBuilder::init()
-                        ->orderId('ORD-2002')
-                        ->univapayName('univapay-name8')
-                        ->univapayPhoneNumber('univapay-phone-number2')
+                        ->orderId(
+                            'ORD-2002'
+                        )
+                        ->univapayName(
+                            'String9'
+                        )
+                        ->univapayPhoneNumber(
+                            'String3'
+                        )
                         ->additionalProperty('exampleAdditionalProperty', 'String4')
                         ->build()
                 )

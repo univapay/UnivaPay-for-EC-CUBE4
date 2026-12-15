@@ -31,18 +31,8 @@ class TransactionTokenCreateRequestPaymentType
 
     public const QR_MERCHANT = 'qr_merchant';
 
-    public const PAIDY = 'paidy';
-
     private const _ALL_VALUES =
-        [
-            self::CARD,
-            self::ONLINE,
-            self::KONBINI,
-            self::BANK_TRANSFER,
-            self::QR_SCAN,
-            self::QR_MERCHANT,
-            self::PAIDY
-        ];
+        [self::CARD, self::ONLINE, self::KONBINI, self::BANK_TRANSFER, self::QR_SCAN, self::QR_MERCHANT];
 
     /**
      * Ensures that all the given values are present in this Enum.

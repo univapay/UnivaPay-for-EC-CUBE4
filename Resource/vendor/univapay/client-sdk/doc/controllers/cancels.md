@@ -187,7 +187,9 @@ $idempotencyKey = 'f64be872-353d-4c3c-84cb-3dc617fe89f7';
 $body = CancelCreateRequestBuilder::init()
     ->metadata(
         GenericMetadataBuilder::init()
-            ->orderId('ORD-987')
+            ->orderId(
+                'ORD-987'
+            )
             ->build()
     )
     ->build();
@@ -369,7 +371,9 @@ $id = 'c4e87129-cad4-47fb-8ded-b4c0a4ae0dd4';
 $body = CancelUpdateRequestBuilder::init()
     ->metadata(
         GenericMetadataBuilder::init()
-            ->orderId('12345')
+            ->orderId(
+                '12345'
+            )
             ->build()
     )
     ->build();

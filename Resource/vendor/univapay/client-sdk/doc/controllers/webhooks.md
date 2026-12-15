@@ -30,7 +30,7 @@ function listWebhooks(
     ?int $limit = 10,
     ?string $cursor = null,
     ?string $cursorDirection = CursorDirectionQuery::DESC,
-    ?bool $active = null
+    ?string $active = WebhookActiveFilter::ACTIVE
 ): ApiResponse
 ```
 
@@ -46,7 +46,7 @@ This endpoint requires [JWT_TOKEN](../../doc/auth/oauth-2-bearer-token.md)
 | `limit` | `?int` | Query, Optional | Maximum number of resources to return in one page.<br><br>**Default**: `10`<br><br>**Constraints**: `<= 100` |
 | `cursor` | `?string` | Query, Optional | Cursor pointing to the resource after which pagination should continue. |
 | `cursorDirection` | [`?string(CursorDirectionQuery)`](../../doc/models/cursor-direction-query.md) | Query, Optional | Pagination direction relative to the supplied cursor.<br><br>**Default**: `CursorDirectionQuery::DESC` |
-| `active` | `?bool` | Query, Optional | Filter by active status. |
+| `active` | [`?string(WebhookActiveFilter)`](../../doc/models/webhook-active-filter.md) | Query, Optional | Filter by active status.<br><br>**Default**: `WebhookActiveFilter::ACTIVE` |
 
 ## Response Type
 
@@ -65,7 +65,7 @@ $cursor = '3541d4fa-596d-428e-8a36-f274e1b3d505';
 
 $cursorDirection = CursorDirectionQuery::ASC;
 
-$active = true;
+$active = WebhookActiveFilter::ACTIVE;
 
 $webhooksApi = $client->getWebhooksApi();
 $apiResponse = $webhooksApi->listWebhooks(

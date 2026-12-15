@@ -125,19 +125,17 @@ class TransactionTokensApi extends BaseApi
         $_reqBuilder = $this->requestBuilder(RequestMethod::GET, '/tokens')
             ->auth('JWT_TOKEN')
             ->parameters(
-                QueryParam::init('search', $search)->unIndexed(),
-                QueryParam::init('customer_id', $customerId)->unIndexed(),
-                QueryParam::init('type', $type)
-                    ->unIndexed()
-                    ->serializeBy([TransactionTokenListType::class, 'checkValue']),
-                QueryParam::init('mode', $mode)->unIndexed()->serializeBy([ModeQuery::class, 'checkValue']),
+                QueryParam::init('search', $search)->plain(),
+                QueryParam::init('customer_id', $customerId)->plain(),
+                QueryParam::init('type', $type)->plain()->serializeBy([TransactionTokenListType::class, 'checkValue']),
+                QueryParam::init('mode', $mode)->plain()->serializeBy([ModeQuery::class, 'checkValue']),
                 QueryParam::init('active', $active)
-                    ->unIndexed()
+                    ->plain()
                     ->serializeBy([TransactionTokenActiveFilter::class, 'checkValue']),
-                QueryParam::init('limit', $limit)->unIndexed(),
-                QueryParam::init('cursor', $cursor)->unIndexed(),
+                QueryParam::init('limit', $limit)->plain(),
+                QueryParam::init('cursor', $cursor)->plain(),
                 QueryParam::init('cursor_direction', $cursorDirection)
-                    ->unIndexed()
+                    ->plain()
                     ->serializeBy([CursorDirectionQuery::class, 'checkValue'])
             );
 
@@ -214,19 +212,17 @@ class TransactionTokensApi extends BaseApi
             ->auth('JWT_TOKEN')
             ->parameters(
                 TemplateParam::init('storeId', $storeId)->required(),
-                QueryParam::init('search', $search)->unIndexed(),
-                QueryParam::init('customer_id', $customerId)->unIndexed(),
-                QueryParam::init('type', $type)
-                    ->unIndexed()
-                    ->serializeBy([TransactionTokenListType::class, 'checkValue']),
-                QueryParam::init('mode', $mode)->unIndexed()->serializeBy([ModeQuery::class, 'checkValue']),
+                QueryParam::init('search', $search)->plain(),
+                QueryParam::init('customer_id', $customerId)->plain(),
+                QueryParam::init('type', $type)->plain()->serializeBy([TransactionTokenListType::class, 'checkValue']),
+                QueryParam::init('mode', $mode)->plain()->serializeBy([ModeQuery::class, 'checkValue']),
                 QueryParam::init('active', $active)
-                    ->unIndexed()
+                    ->plain()
                     ->serializeBy([TransactionTokenActiveFilter::class, 'checkValue']),
-                QueryParam::init('limit', $limit)->unIndexed(),
-                QueryParam::init('cursor', $cursor)->unIndexed(),
+                QueryParam::init('limit', $limit)->plain(),
+                QueryParam::init('cursor', $cursor)->plain(),
                 QueryParam::init('cursor_direction', $cursorDirection)
-                    ->unIndexed()
+                    ->plain()
                     ->serializeBy([CursorDirectionQuery::class, 'checkValue'])
             );
 
@@ -289,7 +285,7 @@ class TransactionTokensApi extends BaseApi
             ->parameters(
                 TemplateParam::init('storeId', $storeId)->required(),
                 TemplateParam::init('id', $id)->required(),
-                QueryParam::init('polling', $polling)->unIndexed()
+                QueryParam::init('polling', $polling)->plain()
             );
 
         $_resHandler = $this->responseHandler()

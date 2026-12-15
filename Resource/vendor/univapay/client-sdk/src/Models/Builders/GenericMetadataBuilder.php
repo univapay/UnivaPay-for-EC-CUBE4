@@ -41,9 +41,9 @@ class GenericMetadataBuilder
     /**
      * Sets order id field.
      *
-     * @param string|null $value
+     * @param string|null|int|float|bool|null $value
      */
-    public function orderId(?string $value): self
+    public function orderId($value): self
     {
         $this->instance->setOrderId($value);
         return $this;
@@ -52,9 +52,9 @@ class GenericMetadataBuilder
     /**
      * Sets univapay-name field.
      *
-     * @param string|null $value
+     * @param string|null|int|float|bool|null $value
      */
-    public function univapayName(?string $value): self
+    public function univapayName($value): self
     {
         $this->instance->setUnivapayName($value);
         return $this;
@@ -63,9 +63,9 @@ class GenericMetadataBuilder
     /**
      * Sets univapay-phone-number field.
      *
-     * @param string|null $value
+     * @param string|null|int|float|bool|null $value
      */
-    public function univapayPhoneNumber(?string $value): self
+    public function univapayPhoneNumber($value): self
     {
         $this->instance->setUnivapayPhoneNumber($value);
         return $this;

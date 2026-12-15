@@ -127,6 +127,26 @@ class CancelBuilder
     }
 
     /**
+     * Sets reason field.
+     *
+     * @param string|null $value
+     */
+    public function reason(?string $value): self
+    {
+        $this->instance->setReason($value);
+        return $this;
+    }
+
+    /**
+     * Unsets reason field.
+     */
+    public function unsetReason(): self
+    {
+        $this->instance->unsetReason();
+        return $this;
+    }
+
+    /**
      * Sets created on field.
      *
      * @param \DateTime|null $value

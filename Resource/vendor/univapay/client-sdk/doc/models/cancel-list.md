@@ -47,9 +47,15 @@ $cancelList = CancelListBuilder::init()
                 )
                 ->metadata(
                     GenericMetadataBuilder::init()
-                        ->orderId('ORD-987')
-                        ->univapayName('univapay-name8')
-                        ->univapayPhoneNumber('univapay-phone-number2')
+                        ->orderId(
+                            'ORD-987'
+                        )
+                        ->univapayName(
+                            'String9'
+                        )
+                        ->univapayPhoneNumber(
+                            'String3'
+                        )
                         ->additionalProperty('exampleAdditionalProperty', 'String4')
                         ->build()
                 )
@@ -73,9 +79,15 @@ $cancelList = CancelListBuilder::init()
                 )
                 ->metadata(
                     GenericMetadataBuilder::init()
-                        ->orderId('ORD-988')
-                        ->univapayName('univapay-name8')
-                        ->univapayPhoneNumber('univapay-phone-number2')
+                        ->orderId(
+                            'ORD-988'
+                        )
+                        ->univapayName(
+                            'String9'
+                        )
+                        ->univapayPhoneNumber(
+                            'String3'
+                        )
                         ->additionalProperty('exampleAdditionalProperty', 'String4')
                         ->build()
                 )

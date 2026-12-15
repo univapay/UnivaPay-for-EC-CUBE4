@@ -145,25 +145,25 @@ class ChargesApi extends BaseApi
         $_reqBuilder = $this->requestBuilder(RequestMethod::GET, '/charges')
             ->auth('JWT_TOKEN')
             ->parameters(
-                QueryParam::init('limit', $limit)->unIndexed(),
-                QueryParam::init('cursor', $cursor)->unIndexed(),
+                QueryParam::init('limit', $limit)->plain(),
+                QueryParam::init('cursor', $cursor)->plain(),
                 QueryParam::init('cursor_direction', $cursorDirection)
-                    ->unIndexed()
+                    ->plain()
                     ->serializeBy([CursorDirectionQuery::class, 'checkValue']),
-                QueryParam::init('last_four', $lastFour)->unIndexed(),
-                QueryParam::init('name', $name)->unIndexed(),
-                QueryParam::init('exp_month', $expMonth)->unIndexed(),
-                QueryParam::init('exp_year', $expYear)->unIndexed(),
-                QueryParam::init('from', $from)->unIndexed(),
-                QueryParam::init('to', $to)->unIndexed(),
-                QueryParam::init('email', $email)->unIndexed(),
-                QueryParam::init('phone', $phone)->unIndexed(),
-                QueryParam::init('amount_from', $amountFrom)->unIndexed(),
-                QueryParam::init('amount_to', $amountTo)->unIndexed(),
-                QueryParam::init('currency', $currency)->unIndexed(),
-                QueryParam::init('mode', $mode)->unIndexed()->serializeBy([ModeQuery::class, 'checkValue']),
-                QueryParam::init('metadata', $metadata)->unIndexed(),
-                QueryParam::init('transaction_token_id', $transactionTokenId)->unIndexed()
+                QueryParam::init('last_four', $lastFour)->plain(),
+                QueryParam::init('name', $name)->plain(),
+                QueryParam::init('exp_month', $expMonth)->plain(),
+                QueryParam::init('exp_year', $expYear)->plain(),
+                QueryParam::init('from', $from)->plain(),
+                QueryParam::init('to', $to)->plain(),
+                QueryParam::init('email', $email)->plain(),
+                QueryParam::init('phone', $phone)->plain(),
+                QueryParam::init('amount_from', $amountFrom)->plain(),
+                QueryParam::init('amount_to', $amountTo)->plain(),
+                QueryParam::init('currency', $currency)->plain(),
+                QueryParam::init('mode', $mode)->plain()->serializeBy([ModeQuery::class, 'checkValue']),
+                QueryParam::init('metadata', $metadata)->plain(),
+                QueryParam::init('transaction_token_id', $transactionTokenId)->plain()
             );
 
         $_resHandler = $this->responseHandler()
@@ -260,25 +260,25 @@ class ChargesApi extends BaseApi
             ->auth('JWT_TOKEN')
             ->parameters(
                 TemplateParam::init('storeId', $storeId)->required(),
-                QueryParam::init('limit', $limit)->unIndexed(),
-                QueryParam::init('cursor', $cursor)->unIndexed(),
+                QueryParam::init('limit', $limit)->plain(),
+                QueryParam::init('cursor', $cursor)->plain(),
                 QueryParam::init('cursor_direction', $cursorDirection)
-                    ->unIndexed()
+                    ->plain()
                     ->serializeBy([CursorDirectionQuery::class, 'checkValue']),
-                QueryParam::init('last_four', $lastFour)->unIndexed(),
-                QueryParam::init('name', $name)->unIndexed(),
-                QueryParam::init('exp_month', $expMonth)->unIndexed(),
-                QueryParam::init('exp_year', $expYear)->unIndexed(),
-                QueryParam::init('from', $from)->unIndexed(),
-                QueryParam::init('to', $to)->unIndexed(),
-                QueryParam::init('email', $email)->unIndexed(),
-                QueryParam::init('phone', $phone)->unIndexed(),
-                QueryParam::init('amount_from', $amountFrom)->unIndexed(),
-                QueryParam::init('amount_to', $amountTo)->unIndexed(),
-                QueryParam::init('currency', $currency)->unIndexed(),
-                QueryParam::init('mode', $mode)->unIndexed()->serializeBy([ModeQuery::class, 'checkValue']),
-                QueryParam::init('metadata', $metadata)->unIndexed(),
-                QueryParam::init('transaction_token_id', $transactionTokenId)->unIndexed()
+                QueryParam::init('last_four', $lastFour)->plain(),
+                QueryParam::init('name', $name)->plain(),
+                QueryParam::init('exp_month', $expMonth)->plain(),
+                QueryParam::init('exp_year', $expYear)->plain(),
+                QueryParam::init('from', $from)->plain(),
+                QueryParam::init('to', $to)->plain(),
+                QueryParam::init('email', $email)->plain(),
+                QueryParam::init('phone', $phone)->plain(),
+                QueryParam::init('amount_from', $amountFrom)->plain(),
+                QueryParam::init('amount_to', $amountTo)->plain(),
+                QueryParam::init('currency', $currency)->plain(),
+                QueryParam::init('mode', $mode)->plain()->serializeBy([ModeQuery::class, 'checkValue']),
+                QueryParam::init('metadata', $metadata)->plain(),
+                QueryParam::init('transaction_token_id', $transactionTokenId)->plain()
             );
 
         $_resHandler = $this->responseHandler()
@@ -339,7 +339,7 @@ class ChargesApi extends BaseApi
             ->parameters(
                 TemplateParam::init('storeId', $storeId)->required(),
                 TemplateParam::init('id', $id)->required(),
-                QueryParam::init('polling', $polling)->unIndexed()
+                QueryParam::init('polling', $polling)->plain()
             );
 
         $_resHandler = $this->responseHandler()
@@ -467,7 +467,10 @@ class ChargesApi extends BaseApi
      * Captures a previously authorized charge (where `capture` was set to false during creation).  The
      * capture amount must be less than or equal to the authorized amount, and the currency must match. The
      * request body — and both of its fields — is optional: if omitted entirely, the full outstanding
-     * authorized amount (in the originally requested currency) is captured.
+     * authorized amount (in the originally requested currency) is captured. Partial capture (an amount
+     * lower than the authorized amount) is available only where it is enabled; otherwise the request is
+     * rejected with `PARTIAL_CAPTURE_NOT_ALLOWED` on the `amount` field. Bank transfer charges always
+     * allow it.
      *
      * @param string $storeId The unique identifier of the store.
      * @param string $id The unique identifier of the resource.
@@ -855,7 +858,7 @@ class ChargesApi extends BaseApi
                 TemplateParam::init('storeId', $storeId)->required(),
                 TemplateParam::init('chargeId', $chargeId)->required(),
                 TemplateParam::init('id', $id)->required(),
-                QueryParam::init('polling', $polling)->unIndexed()
+                QueryParam::init('polling', $polling)->plain()
             );
 
         $_resHandler = $this->responseHandler()

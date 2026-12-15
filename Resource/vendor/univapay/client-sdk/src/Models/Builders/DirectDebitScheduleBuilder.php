@@ -61,13 +61,13 @@ class DirectDebitScheduleBuilder
     }
 
     /**
-     * Sets merchant bank transfer upload deadline field.
+     * Sets merchant bank account upload deadline field.
      *
      * @param \DateTime|null $value
      */
-    public function merchantBankTransferUploadDeadline(?\DateTime $value): self
+    public function merchantBankAccountUploadDeadline(?\DateTime $value): self
     {
-        $this->instance->setMerchantBankTransferUploadDeadline($value);
+        $this->instance->setMerchantBankAccountUploadDeadline($value);
         return $this;
     }
 

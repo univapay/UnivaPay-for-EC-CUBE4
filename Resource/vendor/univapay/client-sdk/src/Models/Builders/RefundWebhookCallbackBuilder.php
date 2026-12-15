@@ -33,13 +33,10 @@ class RefundWebhookCallbackBuilder
 
     /**
      * Initializes a new Refund Webhook Callback Builder object.
-     *
-     * @param string $id
-     * @param \DateTime $createdOn
      */
-    public static function init(string $id, \DateTime $createdOn): self
+    public static function init(): self
     {
-        return new self(new RefundWebhookCallback($id, $createdOn));
+        return new self(new RefundWebhookCallback());
     }
 
     /**
@@ -50,6 +47,28 @@ class RefundWebhookCallbackBuilder
     public function event(?string $value): self
     {
         $this->instance->setEvent($value);
+        return $this;
+    }
+
+    /**
+     * Sets id field.
+     *
+     * @param string|null $value
+     */
+    public function id(?string $value): self
+    {
+        $this->instance->setId($value);
+        return $this;
+    }
+
+    /**
+     * Sets created on field.
+     *
+     * @param \DateTime|null $value
+     */
+    public function createdOn(?\DateTime $value): self
+    {
+        $this->instance->setCreatedOn($value);
         return $this;
     }
 

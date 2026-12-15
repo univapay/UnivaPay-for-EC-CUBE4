@@ -9,27 +9,27 @@ Event type that triggers a webhook notification.
 
 ## Fields
 
-| Name |
-|  --- |
-| `TOKEN_CREATED` |
-| `TOKEN_UPDATED` |
-| `TOKEN_THREE_D_S_UPDATED` |
-| `TOKEN_CVV_AUTH_UPDATED` |
-| `TOKEN_CVV_AUTH_CHECK_UPDATED` |
-| `TOKEN_REPLACED` |
-| `CHARGE_UPDATED` |
-| `CHARGE_FINISHED` |
-| `REFUND_FINISHED` |
-| `CANCEL_FINISHED` |
-| `CUSTOMS_DECLARATION_FINISHED` |
-| `RECURRING_TOKEN_DELETED` |
-| `BANK_TRANSFER_STATUS_UPDATED` |
-| `SUBSCRIPTION_CREATED` |
-| `SUBSCRIPTION_PAYMENT` |
-| `SUBSCRIPTION_COMPLETED` |
-| `SUBSCRIPTION_FAILURE` |
-| `SUBSCRIPTION_CANCELED` |
-| `SUBSCRIPTION_SUSPENDED` |
+| Name | Description |
+|  --- | --- |
+| `TOKEN_CREATED` | `token_created` event. |
+| `TOKEN_UPDATED` | `token_updated` event. |
+| `TOKEN_THREE_D_S_UPDATED` | `token_three_ds_updated` event. |
+| `TOKEN_CVV_AUTH_UPDATED` | `token_cvv_auth_updated` event. |
+| `TOKEN_CVV_AUTH_CHECK_UPDATED` | `token_cvv_auth_check_updated` event. |
+| `TOKEN_REPLACED` | `token_replaced` event. |
+| `CHARGE_UPDATED` | `charge_updated` event. |
+| `CHARGE_FINISHED` | `charge_finished` event. |
+| `REFUND_FINISHED` | `refund_finished` event. |
+| `CANCEL_FINISHED` | `cancel_finished` event. |
+| `CUSTOMS_DECLARATION_FINISHED` | `customs_declaration_finished` event. |
+| `RECURRING_TOKEN_DELETED` | `recurring_token_deleted` event. |
+| `BANK_TRANSFER_STATUS_UPDATED` | `bank_transfer_status_updated` event. |
+| `SUBSCRIPTION_CREATED` | `subscription_created` event. |
+| `SUBSCRIPTION_PAYMENT` | `subscription_payment` event. |
+| `SUBSCRIPTION_COMPLETED` | `subscription_completed` event. |
+| `SUBSCRIPTION_FAILURE` | `subscription_failure` event. |
+| `SUBSCRIPTION_CANCELED` | `subscription_canceled` event. |
+| `SUBSCRIPTION_SUSPENDED` | `subscription_suspended` event. |
 
 ## Example
 

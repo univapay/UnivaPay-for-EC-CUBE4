@@ -11,7 +11,6 @@ declare(strict_types=1);
 namespace UnivaPay\Models\Builders;
 
 use Core\Utils\CoreHelper;
-use UnivaPay\Models\IssuerTokenPayload;
 use UnivaPay\Models\ThreeDsIssuerToken;
 
 /**
@@ -45,9 +44,9 @@ class ThreeDsIssuerTokenBuilder
     /**
      * Sets payload field.
      *
-     * @param IssuerTokenPayload|null $value
+     * @param array|null $value
      */
-    public function payload(?IssuerTokenPayload $value): self
+    public function payload(?array $value): self
     {
         $this->instance->setPayload($value);
         return $this;

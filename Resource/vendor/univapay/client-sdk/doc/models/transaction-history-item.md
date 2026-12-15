@@ -21,7 +21,7 @@ A single charge or refund row in the merchant's transaction history.
 | `amountFormatted` | `?float` | Optional | Amount, formatted per the currency's display scale. | getAmountFormatted(): ?float | setAmountFormatted(?float amountFormatted): void |
 | `type` | [`?string(TransactionHistoryType)`](../../doc/models/transaction-history-type.md) | Optional | Whether this row represents a charge or a refund. | getType(): ?string | setType(?string type): void |
 | `status` | [`?string(TransactionHistoryStatus)`](../../doc/models/transaction-history-status.md) | Optional | Status of the underlying resource. Charge rows use the full set of values; refund rows only ever report `pending`, `successful`, `failed`, or `error`. | getStatus(): ?string | setStatus(?string status): void |
-| `metadata` | [`?GenericMetadata`](../../doc/models/generic-metadata.md) | Optional | A free-form dictionary for custom metadata. | getMetadata(): ?GenericMetadata | setMetadata(?GenericMetadata metadata): void |
+| `metadata` | [`?GenericMetadata`](../../doc/models/generic-metadata.md) | Optional | A free-form dictionary for custom metadata (for example `order_id`). Reserved keys: `univapay-name` (consumer name) and `univapay-phone-number` (consumer phone number), passed to payment processors that require them (e.g., konbini, bank transfer). Values that look like numbers may be returned as numbers, even when sent as strings, so read every value as `GenericMetadataValue`. | getMetadata(): ?GenericMetadata | setMetadata(?GenericMetadata metadata): void |
 | `createdOn` | `?DateTime` | Optional | Timestamp when the underlying resource was created. | getCreatedOn(): ?\DateTime | setCreatedOn(?\DateTime createdOn): void |
 | `mode` | [`?string(TransactionHistoryMode)`](../../doc/models/transaction-history-mode.md) | Optional | Environment mode: `live` and `test` reflect the credential used to authenticate, while `live_test` is reserved for privileged callers testing against live-mode data. | getMode(): ?string | setMode(?string mode): void |
 | `merchantName` | `?string` | Optional | Merchant display name. | getMerchantName(): ?string | setMerchantName(?string merchantName): void |
@@ -63,9 +63,15 @@ $transactionHistoryItem = TransactionHistoryItemBuilder::init()
     ->status(TransactionHistoryStatus::SUCCESSFUL)
     ->metadata(
         GenericMetadataBuilder::init()
-            ->orderId('12345')
-            ->univapayName('univapay-name8')
-            ->univapayPhoneNumber('univapay-phone-number2')
+            ->orderId(
+                '12345'
+            )
+            ->univapayName(
+                'String9'
+            )
+            ->univapayPhoneNumber(
+                'String3'
+            )
             ->additionalProperty('exampleAdditionalProperty', 'String4')
             ->build()
     )

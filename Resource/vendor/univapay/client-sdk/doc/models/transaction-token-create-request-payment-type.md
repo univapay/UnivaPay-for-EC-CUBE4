@@ -17,13 +17,12 @@ Transaction Token Create Request Payment Type schema.
 | `BANK_TRANSFER` |
 | `QR_SCAN` |
 | `QR_MERCHANT` |
-| `PAIDY` |
 
 ## Example
 
 ```php
 use UnivaPay\Models\TransactionTokenCreateRequestPaymentType;
 
-$transactionTokenCreateRequestPaymentType = TransactionTokenCreateRequestPaymentType::QR_SCAN;
+$transactionTokenCreateRequestPaymentType = TransactionTokenCreateRequestPaymentType::KONBINI;
 ```
 

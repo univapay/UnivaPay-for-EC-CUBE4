@@ -49,13 +49,13 @@ class StoresApi extends BaseApi
         $_reqBuilder = $this->requestBuilder(RequestMethod::GET, '/stores')
             ->auth('JWT_TOKEN')
             ->parameters(
-                QueryParam::init('limit', $limit)->unIndexed(),
-                QueryParam::init('cursor', $cursor)->unIndexed(),
+                QueryParam::init('limit', $limit)->plain(),
+                QueryParam::init('cursor', $cursor)->plain(),
                 QueryParam::init('cursor_direction', $cursorDirection)
-                    ->unIndexed()
+                    ->plain()
                     ->serializeBy([CursorDirectionQuery::class, 'checkValue']),
-                QueryParam::init('short_id', $shortId)->unIndexed(),
-                QueryParam::init('search', $search)->unIndexed()
+                QueryParam::init('short_id', $shortId)->plain(),
+                QueryParam::init('search', $search)->plain()
             );
 
         $_resHandler = $this->responseHandler()

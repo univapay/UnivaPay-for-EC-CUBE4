@@ -25,12 +25,12 @@ class CancelWebhookCallback implements \JsonSerializable
     private $event;
 
     /**
-     * @var string
+     * @var string|null
      */
     private $id;
 
     /**
-     * @var \DateTime
+     * @var \DateTime|null
      */
     private $createdOn;
 
@@ -38,16 +38,6 @@ class CancelWebhookCallback implements \JsonSerializable
      * @var Cancel|null
      */
     private $data;
-
-    /**
-     * @param string $id
-     * @param \DateTime $createdOn
-     */
-    public function __construct(string $id, \DateTime $createdOn)
-    {
-        $this->id = $id;
-        $this->createdOn = $createdOn;
-    }
 
     /**
      * Returns Event.
@@ -74,7 +64,7 @@ class CancelWebhookCallback implements \JsonSerializable
      * Returns Id.
      * Unique ID of this webhook delivery.
      */
-    public function getId(): string
+    public function getId(): ?string
     {
         return $this->id;
     }
@@ -83,10 +73,9 @@ class CancelWebhookCallback implements \JsonSerializable
      * Sets Id.
      * Unique ID of this webhook delivery.
      *
-     * @required
      * @maps id
      */
-    public function setId(string $id): void
+    public function setId(?string $id): void
     {
         $this->id = $id;
     }
@@ -95,7 +84,7 @@ class CancelWebhookCallback implements \JsonSerializable
      * Returns Created On.
      * Timestamp when the event was fired.
      */
-    public function getCreatedOn(): \DateTime
+    public function getCreatedOn(): ?\DateTime
     {
         return $this->createdOn;
     }
@@ -104,11 +93,10 @@ class CancelWebhookCallback implements \JsonSerializable
      * Sets Created On.
      * Timestamp when the event was fired.
      *
-     * @required
      * @maps created_on
      * @factory \UnivaPay\Utils\DateTimeHelper::fromRfc3339DateTime
      */
-    public function setCreatedOn(\DateTime $createdOn): void
+    public function setCreatedOn(?\DateTime $createdOn): void
     {
         $this->createdOn = $createdOn;
     }
@@ -201,12 +189,16 @@ class CancelWebhookCallback implements \JsonSerializable
     {
         $json = [];
         if (isset($this->event)) {
-            $json['event']  = CancelEvent::checkValue($this->event);
+            $json['event']      = CancelEvent::checkValue($this->event);
         }
-        $json['id']         = $this->id;
-        $json['created_on'] = DateTimeHelper::toRfc3339DateTime($this->createdOn);
+        if (isset($this->id)) {
+            $json['id']         = $this->id;
+        }
+        if (isset($this->createdOn)) {
+            $json['created_on'] = DateTimeHelper::toRfc3339DateTime($this->createdOn);
+        }
         if (isset($this->data)) {
-            $json['data']   = $this->data;
+            $json['data']       = $this->data;
         }
         $json = array_merge($json, $this->additionalProperties);
 

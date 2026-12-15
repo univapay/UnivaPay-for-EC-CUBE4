@@ -18,7 +18,8 @@ use stdClass;
  * The reason for the refund as returned by the API. Includes operational reasons that merchants cannot
  * set but may still observe on fetched refunds. `duplicate`: A duplicate charge was made. `fraud`: The
  * charge is fraudulent. `customer_request`: The customer requested the refund. `system_failure`: An
- * internal system failure triggered the refund. `chargeback`: A chargeback was raised.
+ * internal system failure triggered the refund. `admin_initiated_silent`: A refund issued by the
+ * platform operator that sends no webhook or notification. `chargeback`: A chargeback was raised.
  * `chargeback_fee_exempt`: A fee-exempt chargeback. `chargeback_reverse`: A chargeback reversal.
  */
 class RefundReasonResponse
@@ -31,6 +32,8 @@ class RefundReasonResponse
 
     public const SYSTEM_FAILURE = 'system_failure';
 
+    public const ADMIN_INITIATED_SILENT = 'admin_initiated_silent';
+
     public const CHARGEBACK = 'chargeback';
 
     public const CHARGEBACK_FEE_EXEMPT = 'chargeback_fee_exempt';
@@ -42,6 +45,7 @@ class RefundReasonResponse
         self::FRAUD,
         self::CUSTOMER_REQUEST,
         self::SYSTEM_FAILURE,
+        self::ADMIN_INITIATED_SILENT,
         self::CHARGEBACK,
         self::CHARGEBACK_FEE_EXEMPT,
         self::CHARGEBACK_REVERSE

@@ -38,7 +38,7 @@ class WebhooksApiTest extends BaseTestController
         $cursor = '3541d4fa-596d-428e-8a36-f274e1b3d505';
         $cursorDirection =
             Models\CursorDirectionQuery::DESC;
-        $active = true;
+        $active = Models\WebhookActiveFilter::ACTIVE;
 
         // Perform API call
         $result = self::$controller->listWebhooks($storeId, $limit, $cursor, $cursorDirection, $active)->getResult();

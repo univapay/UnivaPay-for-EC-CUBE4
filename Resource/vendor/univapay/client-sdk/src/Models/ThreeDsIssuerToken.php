@@ -121,7 +121,7 @@ class ThreeDsIssuerToken implements \JsonSerializable
      * expected `content_type` (e.g., transformed into an `application/x-www-form-urlencoded` string)
      * before sending the POST request.
      */
-    public function getPayload(): ?IssuerTokenPayload
+    public function getPayload(): ?array
     {
         if (count($this->payload) == 0) {
             return null;
@@ -138,7 +138,7 @@ class ThreeDsIssuerToken implements \JsonSerializable
      *
      * @maps payload
      */
-    public function setPayload(?IssuerTokenPayload $payload): void
+    public function setPayload(?array $payload): void
     {
         $this->payload['value'] = $payload;
     }

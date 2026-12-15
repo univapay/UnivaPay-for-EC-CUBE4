@@ -93,9 +93,9 @@ class DirectDebitApiTest extends BaseTestController
             ->expectHeaders($headers)
             ->bodyMatcher(KeysBodyMatcher::init(TestParam::object(
                 '{"merchant_bank_account_transfer_date":"2026-03-14","merchant_bank_account_reg' .
-                'istration_deadline":"2026-02-20","merchant_bank_transfer_upload_deadline":"2026' .
-                '-03-04","platform_result_registration_date":"2026-03-24","platform_scheduled_pa' .
-                'yout":"2026-03-31"}'
+                'istration_deadline":"2026-02-20","merchant_bank_account_upload_deadline":"2026-' .
+                '03-04","platform_result_registration_date":"2026-03-24","platform_scheduled_pay' .
+                'out":"2026-03-31"}'
             )))
             ->assert();
     }
@@ -190,7 +190,7 @@ class DirectDebitApiTest extends BaseTestController
 
         // Assert result with expected response
         $this->newTestCase($result)
-            ->expectStatus(200)
+            ->expectStatus(201)
             ->allowExtraHeaders()
             ->expectHeaders($headers)
             ->bodyMatcher(KeysBodyMatcher::init(TestParam::object(
@@ -349,7 +349,7 @@ class DirectDebitApiTest extends BaseTestController
 
         // Assert result with expected response
         $this->newTestCase($result)
-            ->expectStatus(200)
+            ->expectStatus(201)
             ->allowExtraHeaders()
             ->expectHeaders($headers)
             ->bodyMatcher(KeysBodyMatcher::init(TestParam::object(

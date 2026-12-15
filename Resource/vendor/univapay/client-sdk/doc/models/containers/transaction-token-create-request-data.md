@@ -5,7 +5,7 @@ Transaction Token Create Request Data schema.
 
 ## Data Type
 
-`TokenCreateCardData|TokenCreateKonbiniData|TokenCreateOnlineData|TokenCreateBankTransferData|TokenCreatePaidyData|TokenCreateQrScanData|TokenCreateQrMerchantData`
+`TokenCreateCardData|TokenCreateKonbiniData|TokenCreateOnlineData|TokenCreateBankTransferData|TokenCreateQrScanData|TokenCreateQrMerchantData`
 
 ## Cases
 
@@ -15,7 +15,6 @@ Transaction Token Create Request Data schema.
 | [`TokenCreateKonbiniData`](../../../doc/models/token-create-konbini-data.md) |
 | [`TokenCreateOnlineData`](../../../doc/models/token-create-online-data.md) |
 | [`TokenCreateBankTransferData`](../../../doc/models/token-create-bank-transfer-data.md) |
-| [`TokenCreatePaidyData`](../../../doc/models/token-create-paidy-data.md) |
 | [`TokenCreateQrScanData`](../../../doc/models/token-create-qr-scan-data.md) |
 | [`TokenCreateQrMerchantData`](../../../doc/models/token-create-qr-merchant-data.md) |
 
@@ -81,27 +80,6 @@ $value = TokenCreateBankTransferDataBuilder::init(
     ->expirationPeriod('PT168H')
     ->expirationTimeShift('23:59:59+09:00')
     ->name('Taro Yamada')
-    ->build();
-```
-
-## TokenCreatePaidyData
-
-### Initialization Code
-
-#### Example
-
-```php
-$value = TokenCreatePaidyDataBuilder::init(
-    'paidy-token-abc123',
-    TokenCreatePaidyDataShippingAddressBuilder::init(
-        '105-0011'
-    )
-        ->line1('1-1-1')
-        ->city('Minato')
-        ->state('Tokyo')
-        ->build()
-)
-    ->phoneNumber('08012341234')
     ->build();
 ```
 

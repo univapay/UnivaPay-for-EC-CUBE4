@@ -356,7 +356,7 @@ if ($apiResponse->isSuccess()) {
 
 # Update Refund
 
-Updates metadata, message, or reason on an existing refund.
+Updates metadata, message, or reason on an existing refund. A reason change that is not allowed is rejected with `INVALID_REFUND_REASON`.
 
 ```php
 function updateRefund(
@@ -400,7 +400,9 @@ $id = 'c4e87129-cad4-47fb-8ded-b4c0a4ae0dd4';
 $body = RefundUpdateRequestBuilder::init()
     ->metadata(
         GenericMetadataBuilder::init()
-            ->orderId('12345')
+            ->orderId(
+                '12345'
+            )
             ->build()
     )
     ->message('Updated reason note')
