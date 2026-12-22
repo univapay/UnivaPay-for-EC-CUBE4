@@ -5,7 +5,6 @@ namespace Plugin\UnivaPay\Util;
 use Doctrine\ORM\EntityManagerInterface;
 use Eccube\Entity\Order;
 use Plugin\UnivaPay\Entity\Config;
-use Plugin\UnivaPay\Entity\Master\UnivaPayOrderStatus;
 use Plugin\UnivaPay\Entity\SubscriptionPeriod;
 use UnivaPay\Models\Subscription;
 use UnivaPay\Models\SubscriptionStatus;

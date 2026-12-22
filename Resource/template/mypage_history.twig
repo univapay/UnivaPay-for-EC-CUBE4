@@ -1,4 +1,4 @@
-{% set isSubscriptionActive = Order.OrderStatus.getId() == constant('Plugin\\UnivaPay\\Entity\\Master\\UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_ACTIVE') %}
+{% set isSubscriptionActive = Order.OrderStatus.getId() == constant('Plugin\\UnivaPay\\Util\\UnivaPayOrderStatus::UNIVAPAY_SUBSCRIPTION_ACTIVE') %}
 {% set customerPageUrl = UnivaPayCustomerPageUrl|default(null) %}
 {% if isSubscriptionActive or customerPageUrl %}
     <div id="univapay-subscription">

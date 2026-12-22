@@ -6,7 +6,7 @@ use Eccube\Entity\Master\OrderStatus;
 use Eccube\Entity\Payment;
 use Eccube\Service\Payment\Method\Cash;
 use Eccube\Tests\Web\AbstractWebTestCase;
-use Plugin\UnivaPay\Entity\Master\UnivaPayOrderStatus;
+use Plugin\UnivaPay\Util\UnivaPayOrderStatus;
 
 class SubscriptionCancelTest extends AbstractWebTestCase
 {

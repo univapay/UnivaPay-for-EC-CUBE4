@@ -9,11 +9,11 @@ use Eccube\Entity\Master\OrderStatusColor;
 use Eccube\Entity\Payment;
 use Eccube\Tests\EccubeTestCase;
 use Plugin\UnivaPay\Entity\Config;
-use Plugin\UnivaPay\Entity\Master\UnivaPayOrderStatus;
 use Plugin\UnivaPay\Entity\SubscriptionPeriod;
 use Plugin\UnivaPay\PluginManager;
 use Plugin\UnivaPay\Service\Method\CreditCard;
 use Plugin\UnivaPay\Util\Constants;
+use Plugin\UnivaPay\Util\UnivaPayOrderStatus;
 
 /**
  * Test Enable/Disable Plugin
