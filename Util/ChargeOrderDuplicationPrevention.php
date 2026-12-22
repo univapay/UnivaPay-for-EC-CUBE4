@@ -6,7 +6,6 @@ use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Eccube\Entity\Order;
 use Eccube\Repository\OrderRepository;
-use Plugin\UnivaPay\Entity\Master\UnivaPayOrderStatus;
 
 class ChargeOrderDuplicationPrevention
 {

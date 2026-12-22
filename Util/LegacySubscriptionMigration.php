@@ -10,7 +10,6 @@ use Eccube\Entity\Payment;
 use Eccube\Service\PurchaseFlow\Processor\OrderNoProcessor;
 use Eccube\Service\PurchaseFlow\PurchaseContext;
 use Plugin\UnivaPay\Entity\Config;
-use Plugin\UnivaPay\Entity\Master\UnivaPayOrderStatus;
 use Plugin\UnivaPay\Service\Method\CreditCard;
 use UnivaPay\Models\SubscriptionStatus;
 

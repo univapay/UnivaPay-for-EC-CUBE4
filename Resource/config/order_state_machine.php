@@ -1,6 +1,6 @@
 <?php
 
-use Plugin\UnivaPay\Entity\Master\UnivaPayOrderStatus;
+use Plugin\UnivaPay\Util\UnivaPayOrderStatus;
 
 $container->loadFromExtension('framework', [
     'workflows' => [

@@ -14,12 +14,12 @@ use Eccube\Entity\Payment;
 use Eccube\Plugin\AbstractPluginManager;
 use Eccube\Service\PurchaseFlow\Processor\OrderNoProcessor;
 use Plugin\UnivaPay\Entity\Config;
-use Plugin\UnivaPay\Entity\Master\UnivaPayOrderStatus;
 use Plugin\UnivaPay\Entity\SubscriptionPeriod;
 use Plugin\UnivaPay\Service\Method\CreditCard;
 use Plugin\UnivaPay\Util\Constants;
 use Plugin\UnivaPay\Util\LegacySubscriptionMigration;
 use Plugin\UnivaPay\Util\SubscriptionMetadata;
+use Plugin\UnivaPay\Util\UnivaPayOrderStatus;
 use Psr\Container\ContainerInterface;
 
 class PluginManager extends AbstractPluginManager

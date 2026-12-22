@@ -4,7 +4,7 @@ namespace Plugin\UnivaPay\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 use Eccube\Annotation\EntityExtension;
-use Plugin\UnivaPay\Entity\Master\UnivaPayOrderStatus;
+use Plugin\UnivaPay\Util\UnivaPayOrderStatus;
 
 /**
  * @EntityExtension("Eccube\Entity\Order")

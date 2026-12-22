@@ -6,8 +6,8 @@ use Eccube\Controller\AbstractController;
 use Eccube\Entity\Order;
 use Eccube\Repository\Master\OrderStatusRepository;
 use Eccube\Service\OrderStateMachine;
-use Plugin\UnivaPay\Entity\Master\UnivaPayOrderStatus;
 use Plugin\UnivaPay\Util\UnivaPayLogger;
+use Plugin\UnivaPay\Util\UnivaPayOrderStatus;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Annotation\Route;
 

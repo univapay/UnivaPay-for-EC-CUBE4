@@ -1,6 +1,6 @@
 <?php
 
-namespace Plugin\UnivaPay\Entity\Master;
+namespace Plugin\UnivaPay\Util;
 
 final class UnivaPayOrderStatus
 {

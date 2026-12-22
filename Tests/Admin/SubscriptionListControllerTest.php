@@ -4,8 +4,8 @@ namespace Plugin\UnivaPay\Tests\Admin;
 
 use Eccube\Entity\Master\OrderStatus;
 use Eccube\Tests\Web\Admin\AbstractAdminWebTestCase;
-use Plugin\UnivaPay\Entity\Master\UnivaPayOrderStatus;
 use Plugin\UnivaPay\Entity\SubscriptionPeriod;
+use Plugin\UnivaPay\Util\UnivaPayOrderStatus;
 
 class SubscriptionListControllerTest extends AbstractAdminWebTestCase
 {

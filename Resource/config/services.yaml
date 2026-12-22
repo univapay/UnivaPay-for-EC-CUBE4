@@ -1,7 +1,4 @@
 services:
-    Plugin\UnivaPay\Entity\Master\UnivaPayOrderStatus:
-        class: Plugin\UnivaPay\Entity\Master\UnivaPayOrderStatus
-
     Plugin\UnivaPay\Service\PurchaseFlow\Processor\PaidOrderStockReduceProcessor:
         decorates: eccube.purchase.flow.purchase.processor.stock.reduce.processor
         arguments:

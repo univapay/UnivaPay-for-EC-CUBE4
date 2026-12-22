@@ -8,8 +8,8 @@ use Eccube\Entity\Master\OrderStatus;
 use Eccube\Entity\Order;
 use Eccube\Repository\OrderRepository;
 use PHPUnit\Framework\TestCase;
-use Plugin\UnivaPay\Entity\Master\UnivaPayOrderStatus;
 use Plugin\UnivaPay\Util\ChargeOrderDuplicationPrevention;
+use Plugin\UnivaPay\Util\UnivaPayOrderStatus;
 
 class ChargeOrderDuplicationPreventionTest extends TestCase
 {
